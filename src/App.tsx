@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Search, Filter, Sparkles, BookOpen, Refrigerator, Wrench } from 'lucide-react';
 import { Ingredient, Equipment, Recipe, DeductionItem, ChatMessage, UserSettings } from './types';
 import { storageService } from './services/storage';
 import { ImportedData } from './services/export';
+import { parseRecipeShare, shareRecipe, addSharedRecipeToCollection } from './services/recipeShare';
 import { Header } from './components/common/Header';
 import { BottomNav, TabType } from './components/common/BottomNav';
 import { Toast } from './components/common/Toast';
@@ -14,12 +15,17 @@ import { EquipmentCard } from './components/equipment/EquipmentCard';
 import { EquipmentModal } from './components/equipment/EquipmentModal';
 import { RecipeCard } from './components/recipes/RecipeCard';
 import { RecipeDetailModal } from './components/recipes/RecipeDetailModal';
+import { RecipeShareModal } from './components/recipes/RecipeShareModal';
 import { CookingGuideModal } from './components/recipes/CookingGuideModal';
 import { DeductionModal } from './components/recipes/DeductionModal';
 import { RecipeModal } from './components/recipes/RecipeModal';
 import { ChatInterface } from './components/ai/ChatInterface';
 import { SettingsView } from './components/settings/SettingsView';
 import { initiateGemini } from './services/gemini';
+
+// launchQueue.setConsumer() may only take one consumer; StrictMode runs effects
+// twice in dev, so guard registration at module scope.
+let launchQueueConsumerRegistered = false;
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabType>('pantry');
@@ -44,6 +50,12 @@ export function App() {
   const [activeDeductionRecipe, setActiveDeductionRecipe] = useState<Recipe | null>(null);
   const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
   const [recipeToEdit, setRecipeToEdit] = useState<Recipe | null>(null);
+
+  // Incoming shared recipe (file handler launch or Settings → Import picker)
+  const [pendingRecipeShare, setPendingRecipeShare] = useState<{
+    recipe: Recipe;
+    sharedAt: string;
+  } | null>(null);
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -177,6 +189,67 @@ export function App() {
     // Deduction history has no React state in App.tsx — it is read from
     // storageService on demand (undo flow), so the storage write above is sufficient
     setToastMessage('Data imported successfully! 🤌');
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  // Shared recipe files (single-recipe share payload) → preview modal.
+  // Used by both the launchQueue file-handler path and the Settings file picker.
+  const handleRecipeShareFile = useCallback((text: string) => {
+    try {
+      const { recipe, sharedAt } = parseRecipeShare(text);
+      setPendingRecipeShare({ recipe, sharedAt });
+    } catch (err) {
+      setToastMessage(err instanceof Error ? err.message : 'Invalid recipe file.');
+      setTimeout(() => setToastMessage(null), 3000);
+    }
+  }, []);
+
+  // Receive path: the OS launches the installed PWA with a .json file
+  // (manifest file_handlers → launchQueue). Chromium-only; no-op elsewhere.
+  useEffect(() => {
+    const queue = (window as any).launchQueue;
+    if (!queue || typeof queue.setConsumer !== 'function') return;
+    if (launchQueueConsumerRegistered) return;
+    launchQueueConsumerRegistered = true;
+    try {
+      queue.setConsumer(async (launchParams: any) => {
+        const fileHandle = launchParams?.files?.[0];
+        if (!fileHandle) return;
+        try {
+          const file = await fileHandle.getFile();
+          handleRecipeShareFile(await file.text());
+        } catch {
+          setToastMessage('Could not read the shared file.');
+          setTimeout(() => setToastMessage(null), 3000);
+        }
+      });
+    } catch {
+      // A consumer was already registered — nothing more to do
+    }
+  }, [handleRecipeShareFile]);
+
+  // Send path: hand the recipe file to the OS share sheet (download fallback)
+  const handleShareRecipe = async (recipe: Recipe) => {
+    const result = await shareRecipe(recipe);
+    if (result === 'shared') {
+      setToastMessage('Recipe shared! 🤌');
+      setTimeout(() => setToastMessage(null), 3000);
+    } else if (result === 'downloaded') {
+      setToastMessage('Recipe file saved 🤌');
+      setTimeout(() => setToastMessage(null), 3000);
+    } else if (result === 'failed') {
+      setToastMessage("Couldn't share the recipe. Please try again.");
+      setTimeout(() => setToastMessage(null), 3000);
+    }
+    // 'dismissed' (user closed the share sheet) is silent by design
+  };
+
+  // Receiver confirms the shared recipe: keep the original id when it's free,
+  // otherwise add a copy with a fresh id — never overwrite existing data.
+  const handleAddSharedRecipe = (recipe: Recipe) => {
+    updateRecipes(addSharedRecipeToCollection(recipes, recipe));
+    setPendingRecipeShare(null);
+    setToastMessage(`"${recipe.title}" added to collection! 🤌`);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
@@ -437,6 +510,7 @@ export function App() {
                   onOpen={(rec) => { setRecipeDetailHideActions(false); setSelectedRecipeDetail(rec); }}
                   onDelete={handleDeleteRecipe}
                   onEdit={handleOpenRecipeEdit}
+                  onShare={handleShareRecipe}
                 />
               ))}
             </div>
@@ -459,6 +533,7 @@ export function App() {
             }}
             onRunOnboarding={() => setIsOnboardingOpen(true)}
             onImportData={handleImportData}
+            onRecipeShareFile={handleRecipeShareFile}
             onResetAllData={() => {
               localStorage.clear();
               setIngredients([]);
@@ -530,6 +605,7 @@ export function App() {
         }}
         onDelete={handleDeleteRecipe}
         onEdit={handleOpenRecipeEdit}
+        onShare={handleShareRecipe}
         hideActions={recipeDetailHideActions}
       />
 
@@ -568,6 +644,14 @@ export function App() {
         }}
         onSave={handleSaveRecipe}
         onUpdate={handleUpdateRecipe}
+      />
+
+      {/* Incoming shared recipe preview (file handler / Settings import) */}
+      <RecipeShareModal
+        recipe={pendingRecipeShare?.recipe ?? null}
+        sharedAt={pendingRecipeShare?.sharedAt ?? null}
+        onAdd={handleAddSharedRecipe}
+        onClose={() => setPendingRecipeShare(null)}
       />
     </div>
   );

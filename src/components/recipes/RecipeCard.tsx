@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, CheckCircle2, AlertCircle, Trash2, Edit3, MessageSquare } from 'lucide-react';
+import { Clock, CheckCircle2, AlertCircle, Trash2, Edit3, MessageSquare, Share2 } from 'lucide-react';
 import { Recipe, Ingredient } from '../../types';
 
 interface RecipeCardProps {
@@ -8,9 +8,10 @@ interface RecipeCardProps {
   onOpen: (recipe: Recipe) => void;
   onDelete: (recipeId: string) => void;
   onEdit: (recipe: Recipe) => void;
+  onShare: (recipe: Recipe) => void;
 }
 
-export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, inventory, onOpen, onDelete, onEdit }) => {
+export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, inventory, onOpen, onDelete, onEdit, onShare }) => {
   // Calculate match percentage
   const matchedCount = recipe.ingredients.filter((recIng) =>
     inventory.some(
@@ -63,6 +64,14 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({ recipe, inventory, onOpe
             className="flex items-center gap-1 px-2 py-1 bg-slate-800 hover:bg-blue-600/80 text-slate-300 hover:text-white rounded-lg text-[10px] font-medium transition-colors border border-slate-700/60 active:scale-95"
           >
             <Edit3 className="w-3 h-3" /> Edit
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); onShare(recipe); }}
+            title="Share recipe"
+            aria-label="Share recipe"
+            className="flex items-center px-2 py-1 bg-slate-800 hover:bg-orange-600/80 text-slate-300 hover:text-white rounded-lg text-[10px] font-medium transition-colors border border-slate-700/60 active:scale-95"
+          >
+            <Share2 className="w-3 h-3" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(recipe.id); }}

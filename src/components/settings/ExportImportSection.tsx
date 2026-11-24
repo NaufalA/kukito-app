@@ -7,6 +7,7 @@ import {
   ExportEnvelope,
   ImportedData,
 } from '../../services/export';
+import { isRecipeShareFile } from '../../services/recipeShare';
 
 interface DataCounts {
   ingredients: number;
@@ -18,6 +19,8 @@ interface DataCounts {
 interface ExportImportSectionProps {
   counts: DataCounts;
   onImport: (data: ImportedData) => void;
+  /** Receives a single-recipe share file (routed here from the universal file picker) */
+  onRecipeShareFile?: (json: string) => void;
 }
 
 type ImportMode = 'merge' | 'replace';
@@ -36,7 +39,7 @@ const CountGrid: React.FC<{ counts: { label: string; count: number }[] }> = ({ c
   </div>
 );
 
-export const ExportImportSection: React.FC<ExportImportSectionProps> = ({ counts, onImport }) => {
+export const ExportImportSection: React.FC<ExportImportSectionProps> = ({ counts, onImport, onRecipeShareFile }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingEnvelope, setPendingEnvelope] = useState<ExportEnvelope | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -50,6 +53,12 @@ export const ExportImportSection: React.FC<ExportImportSectionProps> = ({ counts
     setErrorMessage(null);
     try {
       const text = await file.text();
+      // Single-recipe share files route to the app-level recipe preview;
+      // full envelopes continue through the Phase 1 import flow
+      if (onRecipeShareFile && isRecipeShareFile(text)) {
+        onRecipeShareFile(text);
+        return;
+      }
       const envelope = parseImportFile(text);
       setPendingEnvelope(envelope);
     } catch (err: any) {

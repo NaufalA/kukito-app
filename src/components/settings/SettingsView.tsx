@@ -16,6 +16,7 @@ interface SettingsViewProps {
   onSaveSettings: (settings: UserSettings) => void;
   onRunOnboarding: () => void;
   onImportData: (data: ImportedData) => void;
+  onRecipeShareFile?: (json: string) => void;
   onResetAllData: () => void;
 }
 
@@ -25,6 +26,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onSaveSettings,
   onRunOnboarding,
   onImportData,
+  onRecipeShareFile,
   onResetAllData,
 }) => {
   const [apiKey, setApiKey] = useState(settings.geminiApiKey || '');
@@ -122,7 +124,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </form>
 
       {/* Data Export / Import */}
-      <ExportImportSection counts={exportCounts} onImport={onImportData} />
+      <ExportImportSection counts={exportCounts} onImport={onImportData} onRecipeShareFile={onRecipeShareFile} />
 
       {/* Setup Wizard */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">

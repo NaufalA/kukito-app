@@ -27,16 +27,20 @@ export function exportAllData(): ExportEnvelope {
   };
 }
 
-export function downloadExportFile(): void {
-  const envelope = exportAllData();
-  const json = JSON.stringify(envelope, null, 2);
-  const blob = new Blob([json], { type: 'application/json' });
+export function downloadJsonFile(filename: string, contents: string): void {
+  const blob = new Blob([contents], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kukito-export-${new Date().toISOString().split('T')[0]}.json`;
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+export function downloadExportFile(): void {
+  const envelope = exportAllData();
+  const json = JSON.stringify(envelope, null, 2);
+  downloadJsonFile(`kukito-export-${new Date().toISOString().split('T')[0]}.json`, json);
 }
 
 export function parseImportFile(jsonString: string): ExportEnvelope {

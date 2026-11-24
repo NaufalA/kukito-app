@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Clock, Users, Flame, Utensils, CheckCircle2, AlertCircle, Play, Trash2, Edit3 } from 'lucide-react';
+import { X, Clock, Users, Flame, Utensils, CheckCircle2, AlertCircle, Play, Trash2, Edit3, Share2 } from 'lucide-react';
 import { Recipe, Ingredient, Equipment } from '../../types';
 
 interface RecipeDetailModalProps {
@@ -12,6 +12,7 @@ interface RecipeDetailModalProps {
   onDirectCookDeduct: (recipe: Recipe) => void;
   onDelete: (recipeId: string) => void;
   onEdit: (recipe: Recipe) => void;
+  onShare: (recipe: Recipe) => void;
   hideActions?: boolean;
 }
 
@@ -25,6 +26,7 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
   onDirectCookDeduct,
   onDelete,
   onEdit,
+  onShare,
   hideActions = false,
 }) => {
   if (!isOpen || !recipe) return null;
@@ -38,6 +40,10 @@ export const RecipeDetailModal: React.FC<RecipeDetailModalProps> = ({
             {recipe.cuisine || 'Home Cooking'}
           </span>
           <div className="flex gap-1">
+            {/* Share stays available even when hideActions hides edit/delete (AI-chat preview) */}
+            <button onClick={() => onShare(recipe)} className="p-1 text-slate-400 hover:text-orange-400 transition-colors" title="Share recipe">
+              <Share2 className="w-3.5 h-3.5" />
+            </button>
             {!hideActions && (
               <>
                 <button onClick={() => onEdit(recipe)} className="p-1 text-slate-400 hover:text-blue-400 transition-colors" title="Edit">

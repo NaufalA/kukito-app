@@ -18,6 +18,15 @@ export default defineConfig({
         background_color: '#0f172a',
         display: 'standalone',
         orientation: 'portrait',
+        // Let the OS open shared recipe / export .json files straight in the
+        // installed PWA (client side consumes them via launchQueue)
+        file_handlers: [
+          {
+            action: '/',
+            accept: { 'application/json': ['.json'] },
+            launch_type: 'navigate-client'
+          }
+        ],
         icons: [
           {
             src: 'kukito-192x192.png',

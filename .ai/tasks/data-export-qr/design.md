@@ -1,502 +1,314 @@
-# Feature: Data Export & QR Code Recipe Sharing
+# Feature: Data Export & QR Code Recipe Sharing → **Phase 2 v2: Recipe Sharing via Share Sheet**
+
+> **Design revision 2026-10-04.** The original QR-code design has been **removed** from this
+> file (fully preserved in git at `af90b87`; a superseded stub remains at the end for context).
+> User review rejected QR (complex dense images, 2,953-byte capacity ceiling). The chosen
+> replacement is **Option A — native share-sheet file transfer** (analysis and alternatives:
+> `phase2-sharing-options.md`). **Phase 1 (data export/import) is complete and committed.**
+
+---
+
+# PHASE 2 v2 — Recipe Sharing via OS Share Sheet
 
 ## Objective
 
-Enable users to sync their Kukito! kitchen data (ingredients, equipment, recipes, deduction history) between devices (PC ↔ Mobile) via JSON file export/import, and share individual recipes with others via QR code scan.
+Let a user share a single recipe to another device — offline-first, on-device, with no
+backend — by handing a small JSON file to the operating system's share sheet (Android
+Quick Share / Bluetooth / messaging, iOS/macOS AirDrop / Messages…), and let the
+receiving device preview and add the recipe to its collection.
 
 ## Current Behavior
 
-- All data persists in `localStorage` via `src/services/storage.ts` using versioned keys (`kukito_*_v1`)
-- No export or import functionality exists
-- No QR code generation or scanning capability exists
-- Data types: `Ingredient[]`, `Equipment[]`, `Recipe[]`, `UserSettings`, `DeductionRecord[]`, `ChatMessage[]`
-- The app is a PWA with no backend — all state lives in React `useState` hooks in `App.tsx`
-- 5 tabs: Pantry, Equipment, AI Chef, Recipes, Settings
+- Phase 1 (committed, `af90b87`): full-data JSON export/import in Settings with a
+  versioned envelope, strict validation (`parseImportFile`), Merge/Replace, and
+  `ExportImportSection`'s file-picker + preview modal.
+- No per-recipe sharing exists anywhere in the app.
+- Phase 2 QR implementation exists only as a dormant stash (`stash@{0}`) — not to be
+  restored.
+- PWA manifest is Workbox `generateSW` (no custom service-worker logic); no
+  `file_handlers` / `share_target` declared.
+- `navigator.share` / `canShare` are unused anywhere.
 
 ## Desired Behavior
 
-### 1. Data Export (PC ↔ Mobile Sync)
-- User can export kitchen data as a single downloadable `.json` file
-- File contains: ingredients, equipment, recipes, deduction history (settings are excluded)
-- User can import a `.json` file to restore data on another device
-- Import validates the file structure and rejects invalid data
-- Import merges or replaces (user's choice) existing data
+### Send
 
-### 2. Recipe QR Code Sharing
-- User can generate a QR code for any single recipe
-- QR code encodes the full recipe data (title, description, ingredients, steps, etc.)
-- Another user can scan the QR code with their device camera
-- Scanned recipe is previewed and can be added to the recipe collection
-- QR code uses a compact binary format to maximize data capacity
+1. **Share** entry points: `RecipeCard` (card action) and `RecipeDetailModal` (header).
+2. Tapping Share builds a single-recipe JSON `File` and calls
+   `navigator.share({ files, title })` → the OS share sheet opens (Quick Share,
+   AirDrop, Bluetooth, messaging, Drive… — transport is the OS's choice; local
+   targets work fully offline).
+3. Fallback when `navigator.canShare({ files })` is false (Firefox desktop) or share
+   throws a non-abort error: **download the `.json` file** (same mechanism as Phase 1
+   export) so the user can still send it through any channel.
+4. User dismissing the share sheet (`AbortError`) is silent — not an error.
 
-### 3. UI Integration
-- Export/Import controls live in the Settings tab
-- QR code generation is accessible from Recipe Detail modal and Recipe Card
-- QR code scanner is accessible from the Recipes tab
-- All UI follows existing design patterns (dark theme, orange accents, rounded cards, mobile-first)
+### Receive (layered, graceful degradation)
+
+1. **Chromium file handler (primary)**: tapping a received `kukito-recipe*.json`
+   launches the installed PWA via manifest `file_handlers` + `launchQueue` → parse →
+   recipe preview modal → **Add to Collection**.
+2. **File-picker fallback (universal, incl. iOS/desktop)**: the existing
+   Settings → Import file input sniffs the file kind — full envelopes continue to the
+   Phase 1 preview, single-recipe share files open the recipe preview. (iOS receive =
+   AirDrop → Files app → Import → pick file.)
+3. **Preview modal**: shows recipe title, source timestamp, and ingredient/step
+   counts; actions **Add to Collection** / dismiss. Nothing is persisted before Add.
+
+### Import semantics for a shared recipe
+
+- If the recipe's `id` does not exist locally → add with its original `id` (so a later
+  full sync recognizes it).
+- If the `id` already exists → add with a fresh `id` (`recipe-<Date.now()>`) — never
+  overwrite existing data (mirrors Phase 1 merge rule).
+- Success → toast (`Recipe added! 🤌`), recipes state + storage updated via the
+  existing `updateRecipes` helper.
+
+### Platform behavior (verified via caniuse / MDN / Chromium docs, 2026-10-04)
+
+**Send** (`navigator.share({ files })` gate → download fallback):
+
+| Platform | Browser | Share sheet | Notes |
+|---|---|---|---|
+| Android | Chrome / Samsung Internet | ✅ full system sheet | Quick Share, Bluetooth, apps — local targets offline |
+| iOS / iPadOS | Safari (14+) | ✅ system sheet | AirDrop, Messages, Mail |
+| Windows | Chrome / Edge (89+) | ✅ share dialog | MDN confirms the popup launches; available targets depend on installed apps (clipboard/email/apps) |
+| macOS | Safari (14+) / Chrome (89+) | ✅ system sheet | AirDrop to nearby devices — best PC→phone path |
+| Linux | Chrome / Edge | ⚠️ share dialog, often sparse targets | Firefox (all OSes) has no file share → download fallback |
+| Any | Firefox | ❌ `canShare({files})` false | automatic download fallback (works everywhere) |
+
+**Receive** (file tap → preview, and universal picker):
+
+| Platform | Tap received `.json` → installed PWA | Import picker fallback |
+|---|---|---|
+| Windows | ✅ Chrome/Edge 102+ installed PWA: registers `.json` in the Windows registry → right-click "Open with → Kukito" (or set default); first launch shows a permission confirmation | ✅ all browsers |
+| macOS | ✅ Chrome/Edge installed PWA; ❌ Safari "Add to Dock" (WebKit has no `file_handlers`) | ✅ all browsers |
+| Linux | ✅ Chrome/Edge installed PWA (Chromium desktop) | ✅ all browsers |
+| Android | ⚠️ Chromium registers handlers for installed PWAs via WebAPK intent filters — **verify on device**; `.json` may default to another app | ✅ |
+| iOS / iPadOS | ❌ no `file_handlers` / `share_target` | ✅ AirDrop → Files → Settings → Import → pick file |
+
+Notes:
+- The picker fallback makes every platform receive-capable regardless of PWA install
+  state — receiving is never blocked, only one extra tap away.
+- Cross-device examples: Android → Windows uses the Quick Share app for Windows;
+  Mac/iPhone ↔ Mac uses AirDrop; everything else (email, chat, Drive, USB) is a
+  share-sheet target or a manual file move of the downloaded fallback file.
+- Known UX edge (see Open Questions): on desktops where the share dialog has few
+  targets, dismissing it yields no file (dismissal is silent by design) — if testing
+  shows confusion, add a secondary "Save .json" affordance to the Share action.
 
 ## Constraints
 
-- **No backend**: All data must be encoded in the QR code itself or transferred as a file
-- **QR code capacity**: Standard QR codes hold ~2,953 bytes (binary) or ~4,296 chars (alphanumeric). A typical recipe JSON is ~1-2KB minified, which fits. For larger recipes, use LZ-string compression.
-- **Camera access**: QR scanning requires `getUserMedia` API, which needs HTTPS or localhost. The PWA context satisfies this.
-- **No new heavy dependencies**: Use lightweight libraries. `qrcode` (~30KB) for generation, `jsqr` (~15KB) for scanning, `lz-string` (~8KB) for compression.
-- **Mobile-first**: All UI must work on small screens with touch interactions
-- **Existing patterns**: Follow the modal pattern (fixed overlay, rounded card, close button), button styles (rounded-xl, orange-600 primary, slate-800 secondary), and toast notifications
+- Offline-first and on-device: no network calls in send/receive paths; no backend.
+- Zero new dependencies (Web Share, manifest `file_handlers`, `launchQueue` are native).
+- Strict validation before persist (same rationale as Phase 1: no error boundary +
+  localStorage-only persistence = malformed records can crash-loop the app).
+- Graceful degradation on unsupported browsers/platforms (documented caveats below).
+- QR stash (`stash@{0}`) stays untouched; do not pop or apply it.
 
 ## Architecture / Flow
 
-### Data Export/Import Flow
-
 ```
-[Settings Tab]
-  → Export Section
-    → Click "Export Data"
-    → Collect ingredients, equipment, recipes, deduction history from storageService
-    → Wrap in export envelope { version, exportedAt, data }
-    → Create Blob → trigger download as kukito-export-YYYY-MM-DD.json
-
-  → Import Section
-    → Click "Import Data"
-    → File picker opens
-    → Read file → JSON.parse
-    → Validate structure (version field, data object with expected keys)
-    → Show preview (counts of each data type)
-    → User chooses "Merge" or "Replace"
-    → Apply to storageService → update React state
-    → Toast confirmation
-```
-
-### Recipe QR Code Generation Flow
-
-```
-[Recipe Detail Modal / Recipe Card]
-  → Click "Share via QR" button
-  → Open QR Code Modal
-  → Serialize recipe to compact JSON
-  → Compress with LZ-string (compressToUTF16)
-  → Generate QR code using `qrcode` library → canvas/dataURL
-  → Display QR code image with recipe title
-  → Optional: "Download QR" button to save as PNG
-```
-
-### Recipe QR Code Scanning Flow
-
-```
-[Recipes Tab]
-  → Click "Scan QR" button
-  → Open Scanner Modal
-  → Request camera access via getUserMedia
-  → Continuously capture frames → canvas → jsQR decode
-  → On successful decode:
-    → Decompress with LZ-string (decompressFromUTF16)
-    → JSON.parse → validate recipe structure
-    → Show recipe preview modal
-    → "Add to Collection" button → save recipe
-  → Handle errors: invalid QR, camera denied, no camera found
+SEND                                       RECEIVE
+RecipeCard / RecipeDetailModal            Chromium: tap .json → file_handlers
+  │ shareRecipe(recipe)                      → launchQueue → getFile().text()
+  ▼                                          Picker: Settings → Import → file chosen
+recipeShare.ts                              │
+  ├─ buildRecipeShareFile(recipe) → File    ▼
+  ├─ canShare? navigator.share ─► OS sheet  App.tsx: sniff `type === 'kukito-recipe'`
+  └─ else downloadJsonFile() (fallback)     │            else parseImportFile() (Phase 1)
+                                            ▼
+                                            recipeShare.ts: parseRecipeShare(json)
+                                            │  reject → toast error, nothing written
+                                            ▼
+                                            <RecipeShareModal> preview
+                                              └─ Add → id collision check → updateRecipes
+                                                       → toast
 ```
 
 ## Implementation
 
-### 1. Install Dependencies
+### 1. `src/services/recipeShare.ts` (new)
 
-Add to `package.json`:
+Payload format (dedicated single-recipe format, NOT the Phase 1 envelope):
+
 ```json
-"dependencies": {
-  "qrcode": "^1.5.4",
-  "jsqr": "^1.4.0",
-  "lz-string": "^1.5.0"
+{
+  "type": "kukito-recipe",
+  "version": 1,
+  "sharedAt": "2026-10-04T12:00:00.000Z",
+  "recipe": { "...full Recipe object..." }
 }
 ```
 
-Add type definitions:
+Rationale: the receive UX is a single-recipe preview + Add, not the 4-count
+Merge/Replace modal; a distinct `type` lets any file-input flow unambiguously route
+the two file kinds; the format still obeys the "version is a hard gate" convention
+(ADR 0001).
+
+Exports:
+
+- `buildRecipeShareFile(recipe): File` — `kukito-recipe-<slug>-<date>.json`,
+  `type: application/json`.
+- `parseRecipeShare(jsonString): Recipe` — throws
+  `Invalid recipe file: …` messages. Validates: JSON object; `type === 'kukito-recipe'`;
+  `version === 1`; `sharedAt` non-empty string; `recipe` non-null object with string
+  `id`, string `title`, and array `ingredients` / `steps` / `equipment` (render-safety —
+  the preview and RecipeCard call `.map` on these).
+- `shareRecipe(recipe): Promise<'shared' | 'downloaded' | 'dismissed' | 'failed'>` —
+  builds the File; `navigator.canShare({ files: [file] })` gate; `navigator.share`;
+  catches `AbortError` → `'dismissed'` (silent); other failures or no support →
+  download fallback; download failure → `'failed'`.
+
+Shared download helper: extract the blob/anchor/`revokeObjectURL` body of
+`downloadExportFile` into `downloadJsonFile(filename, contents)` in
+`src/services/export.ts`, called by both (Phase 1 behavior unchanged).
+
+### 2. Send UI — `RecipeCard.tsx` + `RecipeDetailModal.tsx` (modify)
+
+- Add a Share action (Lucide `Share2`) styled like the existing card/header actions.
+- Handler: `const result = await shareRecipe(recipe)` → `'failed'` shows the standard
+  toast; `'shared' | 'downloaded'` → success toast (`Recipe shared! 🤌` /
+  `Recipe file saved 🤌`); `'dismissed'` → nothing.
+- Do **not** restore the stash's buttons — re-implement fresh (they were small).
+
+### 3. Receive — App wiring (modify `src/App.tsx`)
+
+- State: `sharedRecipe: Recipe | null`; render `<RecipeShareModal>` at app level
+  (same `fixed inset-0 z-50` overlay pattern as Phase 1's preview).
+- On mount, register `window.launchQueue?.setConsumer(...)` (guard: `"launchQueue" in
+  window`) → `getFile()` → `text()` → `parseRecipeShare` → set state or toast error.
+- `handleRecipeShareFile(text)` shared by launchQueue and the picker path.
+- `handleAddSharedRecipe`: id-collision rule above → `updateRecipes([...recipes, r])`
+  → toast → clear state.
+
+### 4. Picker routing — `ExportImportSection.tsx` (modify)
+
+- New optional prop `onRecipeShareFile: (json: string) => void`.
+- In `handleFileSelected`, after `file.text()`: if `JSON.parse`-peek shows
+  `type === 'kukito-recipe'` → call the prop and return; otherwise the existing
+  `parseImportFile` path (a recipe file passed to `parseImportFile` is rejected
+  safely today — `missing version or data` — but explicit routing gives iOS users the
+  recipe preview instead of an error).
+
+### 5. Manifest — `vite.config.ts` (modify)
+
+Add to the PWA manifest:
+
 ```json
-"devDependencies": {
-  "@types/qrcode": "^1.5.5"
-}
+"file_handlers": [{
+  "action": "/",
+  "accept": { "application/json": [".json"] },
+  "launch_type": "navigate-client"
+}]
 ```
 
-### 2. Create Export/Import Service
+(Consumed on the client via `launchQueue`; the `action` URL stays in scope.)
 
-**File: `src/services/storage.ts`** (modify)
-
-Add a bulk setter alongside the existing per-record methods, following the same pattern as `setIngredients`/`setRecipes`:
-
-```typescript
-setDeductionHistory(records: DeductionRecord[]): void {
-  localStorage.setItem(STORAGE_KEYS.DEDUCTION_HISTORY, JSON.stringify(records.slice(0, 30)));
-},
-```
-
-**File: `src/services/export.ts`** (create)
-
-```typescript
-import { Ingredient, Equipment, Recipe, DeductionRecord } from '../types';
-import { storageService } from './storage';
-
-export interface ExportEnvelope {
-  version: 1;
-  exportedAt: string;
-  data: {
-    ingredients: Ingredient[];
-    equipment: Equipment[];
-    recipes: Recipe[];
-    deductionHistory: DeductionRecord[];
-  };
-}
-
-export function exportAllData(): ExportEnvelope {
-  return {
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    data: {
-      ingredients: storageService.getIngredients(),
-      equipment: storageService.getEquipment(),
-      recipes: storageService.getRecipes(),
-      deductionHistory: storageService.getDeductionHistory(),
-    },
-  };
-}
-
-export function downloadExportFile(): void {
-  const envelope = exportAllData();
-  const json = JSON.stringify(envelope, null, 2);
-  const blob = new Blob([json], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `kukito-export-${new Date().toISOString().split('T')[0]}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-export function parseImportFile(jsonString: string): ExportEnvelope {
-  const parsed = JSON.parse(jsonString);
-  // Validate structure
-  if (!parsed.version || !parsed.data) {
-    throw new Error('Invalid export file: missing version or data');
-  }
-  const requiredKeys = ['ingredients', 'equipment', 'recipes', 'deductionHistory'];
-  for (const key of requiredKeys) {
-    if (!(key in parsed.data)) {
-      throw new Error(`Invalid export file: missing data.${key}`);
-    }
-  }
-  return parsed as ExportEnvelope;
-}
-
-export function applyImport(
-  envelope: ExportEnvelope,
-  mode: 'merge' | 'replace'
-): {
-  ingredients: Ingredient[];
-  equipment: Equipment[];
-  recipes: Recipe[];
-  deductionHistory: DeductionRecord[];
-} {
-  const { data } = envelope;
-  
-  if (mode === 'replace') {
-    return {
-      ingredients: data.ingredients,
-      equipment: data.equipment,
-      recipes: data.recipes,
-      deductionHistory: data.deductionHistory.slice(0, 30),
-    };
-  }
-  
-  // Merge mode: combine arrays, imported items don't override existing IDs
-  const existingIngIds = new Set(storageService.getIngredients().map(i => i.id));
-  const existingEquipIds = new Set(storageService.getEquipment().map(e => e.id));
-  const existingRecipeIds = new Set(storageService.getRecipes().map(r => r.id));
-  const existingDeductIds = new Set(storageService.getDeductionHistory().map(d => d.id));
-  
-  return {
-    ingredients: [
-      ...storageService.getIngredients(),
-      ...data.ingredients.filter(i => !existingIngIds.has(i.id)),
-    ],
-    equipment: [
-      ...storageService.getEquipment(),
-      ...data.equipment.filter(e => !existingEquipIds.has(e.id)),
-    ],
-    recipes: [
-      ...storageService.getRecipes(),
-      ...data.recipes.filter(r => !existingRecipeIds.has(r.id)),
-    ],
-    // Imported records come first (newer history), capped at 30 to match storage limit
-    deductionHistory: [
-      ...data.deductionHistory.filter(d => !existingDeductIds.has(d.id)),
-      ...storageService.getDeductionHistory(),
-    ].slice(0, 30),
-  };
-}
-```
-
-### 3. Create QR Code Service
-
-**File: `src/services/qrCode.ts`**
-
-```typescript
-import QRCode from 'qrcode';
-import jsQR from 'jsqr';
-import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
-import { Recipe } from '../types';
-
-const QR_PREFIX = 'KUKITO:';
-
-export async function generateRecipeQrDataUrl(recipe: Recipe): Promise<string> {
-  const json = JSON.stringify(recipe);
-  const compressed = compressToUTF16(json);
-  const payload = QR_PREFIX + compressed;
-  
-  // Check size - QR codes max ~2953 bytes for binary
-  if (payload.length > 2800) {
-    throw new Error('Recipe is too large for a QR code. Try removing some steps or tips.');
-  }
-  
-  const dataUrl = await QRCode.toDataURL(payload, {
-    width: 300,
-    margin: 2,
-    color: { dark: '#0b0f19', light: '#ffffff' },
-    errorCorrectionLevel: 'M',
-  });
-  return dataUrl;
-}
-
-export function decodeQrPayload(payload: string): Recipe {
-  if (!payload.startsWith(QR_PREFIX)) {
-    throw new Error('Not a valid Kukito! recipe QR code');
-  }
-  const compressed = payload.slice(QR_PREFIX.length);
-  const json = decompressFromUTF16(compressed);
-  if (!json) {
-    throw new Error('Failed to decompress recipe data');
-  }
-  const recipe = JSON.parse(json) as Recipe;
-  // Validate minimal recipe structure
-  if (!recipe.title || !recipe.ingredients || !recipe.steps) {
-    throw new Error('Invalid recipe data in QR code');
-  }
-  return recipe;
-}
-
-export function scanQrFromImageData(imageData: ImageData): string | null {
-  const result = jsQR(imageData.data, imageData.width, imageData.height);
-  return result?.data ?? null;
-}
-```
-
-### 4. Create Export/Import UI Section
-
-**File: `src/components/settings/ExportImportSection.tsx`**
-
-A new component rendered inside `SettingsView` that provides:
-- "Export Data" button → calls `downloadExportFile()`
-- "Import Data" button → hidden file input → parse → preview modal → merge/replace
-- Shows data summary (counts of ingredients, equipment, recipes, deduction records)
-
-Props:
-```typescript
-interface ExportImportSectionProps {
-  onImport: (data: {
-    ingredients: Ingredient[];
-    equipment: Equipment[];
-    recipes: Recipe[];
-    deductionHistory: DeductionRecord[];
-  }) => void;
-}
-```
-
-### 5. Create QR Code Display Modal
-
-**File: `src/components/recipes/RecipeQrCodeModal.tsx`**
-
-Modal that shows:
-- Recipe title
-- QR code image (data URL from `generateRecipeQrDataUrl`)
-- "Download QR" button (saves PNG)
-- Close button
-
-Props:
-```typescript
-interface RecipeQrCodeModalProps {
-  isOpen: boolean;
-  recipe: Recipe | null;
-  onClose: () => void;
-}
-```
-
-### 6. Create QR Scanner Modal
-
-**File: `src/components/recipes/RecipeQrScanModal.tsx`**
-
-Modal that:
-- Requests camera access on open
-- Shows camera feed in a viewfinder overlay
-- Continuously scans frames using `jsQR`
-- On successful decode: stops camera, shows recipe preview
-- Recipe preview shows title, description, ingredient count
-- "Add to Collection" button → calls `onImportRecipe`
-- Error states: camera denied, no camera, invalid QR code
-- Close button stops camera
-
-Props:
-```typescript
-interface RecipeQrScanModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onImportRecipe: (recipe: Recipe) => void;
-}
-```
-
-### 7. Wire Up in App.tsx
-
-Add new state:
-```typescript
-const [isQrCodeModalOpen, setIsQrCodeModalOpen] = useState(false);
-const [qrRecipe, setQrRecipe] = useState<Recipe | null>(null);
-const [isQrScanModalOpen, setIsQrScanModalOpen] = useState(false);
-```
-
-Add handlers:
-```typescript
-const handleShareRecipeQr = (recipe: Recipe) => {
-  setQrRecipe(recipe);
-  setIsQrCodeModalOpen(true);
-};
-
-const handleImportRecipeFromQr = (recipe: Recipe) => {
-  const newRecipe = { ...recipe, id: 'recipe-' + Date.now() };
-  updateRecipes([newRecipe, ...recipes]);
-  setToastMessage(`"${recipe.title}" added to collection! 🤌`);
-  setTimeout(() => setToastMessage(null), 3000);
-  setIsQrScanModalOpen(false);
-};
-
-const handleImportData = (data: {
-  ingredients: Ingredient[];
-  equipment: Equipment[];
-  recipes: Recipe[];
-  deductionHistory: DeductionRecord[];
-}) => {
-  storageService.setIngredients(data.ingredients);
-  storageService.setEquipment(data.equipment);
-  storageService.setRecipes(data.recipes);
-  storageService.setDeductionHistory(data.deductionHistory);
-  // Update React state
-  setIngredients(data.ingredients);
-  setEquipment(data.equipment);
-  setRecipes(data.recipes);
-  // Deduction history has no React state in App.tsx — it is read from
-  // storageService on demand (undo flow), so storage write above is sufficient
-  setToastMessage('Data imported successfully! 🤌');
-  setTimeout(() => setToastMessage(null), 3000);
-};
-```
-
-### 8. Add UI Entry Points
-
-- **SettingsView**: Add `<ExportImportSection onImport={handleImportData} />` below the Kitchen Setup section
-- **RecipeDetailModal**: Add a "Share QR" button (QR code icon from lucide-react) in the action buttons area
-- **RecipeCard**: Add a share button (QR icon) alongside Edit/Delete
-- **Recipes tab header**: Add a "Scan QR" button next to "Create" and "Ask AI Chef"
+**Explicitly deferred (stretch, not in this phase):** manifest `share_target`
+(direct "share into Kukito" from Android's sheet). It requires intercepting POST
+requests in the service worker → migrating Workbox from `generateSW` to
+`injectManifest` with a custom SW — a meaningful, separable chunk. Receiving via
+file handler + picker already satisfies the requirements.
 
 ## Files
 
 ### Create
 
-- `src/services/export.ts` — Export/import logic, file download, data validation
-- `src/services/qrCode.ts` — QR generation, scanning, compression/decompression
-- `src/components/settings/ExportImportSection.tsx` — Export/import UI in settings
-- `src/components/recipes/RecipeQrCodeModal.tsx` — QR code display modal
-- `src/components/recipes/RecipeQrScanModal.tsx` — Camera-based QR scanner modal
+- `src/services/recipeShare.ts` — payload build/parse, `shareRecipe` wrapper
+- `src/components/recipes/RecipeShareModal.tsx` — receive preview + Add action
 
 ### Modify
 
-- `src/App.tsx` — Add state, handlers, and render new modals; pass share/scan props to existing components
-- `src/services/storage.ts` — Add `setDeductionHistory()` bulk setter
-- `src/components/settings/SettingsView.tsx` — Add ExportImportSection
-- `src/components/recipes/RecipeDetailModal.tsx` — Add "Share QR" button
-- `src/components/recipes/RecipeCard.tsx` — Add share button
-- `package.json` — Add `qrcode`, `jsqr`, `lz-string` dependencies
-- `tsconfig.json` — No changes needed (types come from `@types/qrcode`)
+- `src/services/export.ts` — extract `downloadJsonFile` helper (behavior unchanged)
+- `src/components/recipes/RecipeCard.tsx` — Share action
+- `src/components/recipes/RecipeDetailModal.tsx` — Share header action
+- `src/components/settings/ExportImportSection.tsx` — recipe-file sniff + new prop
+- `src/App.tsx` — shared-recipe state/handlers, `launchQueue` effect, modal render
+- `vite.config.ts` — manifest `file_handlers`
 
 ## API Changes
 
-None — this is a client-only feature with no backend.
+None (no network APIs; `navigator.share`/`canShare`/`launchQueue` are browser APIs).
 
 ## Data / Database Changes
 
-None — uses existing localStorage schema. Export file format is new but transient.
+None — recipes reuse the existing `kukito_recipes_v1` collection via `updateRecipes`.
 
 ## Configuration
 
-None.
+- PWA manifest gains `file_handlers` (still `generateSW`; no custom service worker).
 
 ## Error Handling
 
-- **Import file invalid JSON**: Toast error "Invalid file format. Please select a valid Kukito! export file."
-- **Import file wrong structure**: Toast error "Invalid export file structure."
-- **QR code too large**: Show error in QR modal "Recipe is too large for QR code. Try a simpler recipe."
-- **Camera permission denied**: Show error in scanner modal "Camera access denied. Please allow camera permissions."
-- **No camera available**: Show error "No camera found on this device."
-- **Invalid QR code scanned**: Show toast "Not a valid Kukito! recipe QR code."
-- **Corrupted QR data**: Show toast "Failed to read recipe data from QR code."
+| Failure | Behavior |
+|---|---|
+| User dismisses share sheet | silent (`AbortError` → `'dismissed'`) |
+| No Web Share file support / share error | download fallback; toast on fallback failure |
+| Invalid/malformed recipe file | `Invalid recipe file: …` → toast; nothing persisted |
+| Recipe `id` collision | add with fresh id (never overwrite) |
+| `launchQueue` unsupported (iOS/Firefox/in-tab) | no handler registered; picker path works |
+| Shared file is actually a Phase 1 envelope | routed by sniff to the existing envelope preview |
 
 ## Security Considerations
 
-- **No API keys in export**: Since settings are excluded, the export file does not contain the Gemini API key. Each device configures its own AI settings independently.
-- **Camera access**: QR scanner uses `getUserMedia` which requires user permission. Camera stream is stopped when modal closes.
-- **No XSS risk**: QR code data is parsed as JSON and validated before use. Recipe data is rendered through React's built-in XSS protection.
-- **File upload**: Import file is parsed as JSON and validated against expected structure before applying.
+- Recipe content rendered only through React text nodes (escaped); no
+  `dangerouslySetInnerHTML` anywhere in this flow.
+- Validation before persist (string `title`, array fields) prevents the localStorage
+  crash-loop class of bug documented in `docs/data-export-import.md`.
+- Files carry recipe data only — settings/API key never enter the payload (same
+  export-scope rule as Phase 1).
+- Share sheet destinations are user-chosen; the app performs no uploads.
 
 ## Testing
 
-No automated test suite exists. Manual validation:
-
-1. **Export/Import round-trip**:
-   - Add some ingredients, equipment, and recipes; cook a recipe to create a deduction record
-   - Export data → verify JSON file downloads with correct structure (including `deductionHistory`)
-   - Clear all data (Reset in Settings)
-   - Import the exported file → verify all data is restored, including deduction history
-   - Test merge mode: add new items, import with merge → verify both old and new items exist
-   - Verify import does not touch settings (API key remains as configured on the target device)
-
-2. **QR Code Generation**:
-   - Open a recipe → tap "Share QR" → verify QR code displays
-   - Scan the QR code with a phone → verify recipe data is readable
-   - Test with a large recipe (many ingredients/steps) → verify it still generates or shows appropriate error
-
-3. **QR Code Scanning**:
-   - Display a recipe QR code on another device
-   - Open scanner in Kukito! → point camera at QR code → verify recipe preview appears
-   - Tap "Add to Collection" → verify recipe appears in Recipes tab
-   - Test with invalid QR code → verify error message
-
-4. **Edge cases**:
-   - Export with empty data → verify file is valid but empty
-   - Import corrupted file → verify error message
-   - Camera permission denied → verify graceful error
+- **Harness** (`/tmp/kukito-smoke`, real compiled sources): `buildRecipeShareFile` →
+  `parseRecipeShare` round-trip EXACT; rejections (wrong type, version 2, missing
+  `title`, non-array `ingredients`, non-object recipe); id-collision rule; envelope vs
+  recipe-file sniff; `downloadJsonFile` produces expected filename/contents.
+  Re-run Phase 1 checks (12) to confirm `export.ts` refactor didn't regress.
+- **Repo**: `npx tsc --noEmit` (pre-existing `main.tsx` error only), `npm run build`.
+- **Manual / device (documented as not performed if no device)**: share sheet on a
+  real phone (localhost/HTTPS), file-tap → installed-PWA launch, picker route,
+  Firefox download fallback.
 
 ## Edge Cases
 
-- **Very large recipes**: A recipe with 20+ ingredients and 15+ steps might exceed QR capacity. Mitigation: LZ-string compression typically achieves 50-70% reduction. If still too large, show error suggesting to simplify the recipe.
-- **Duplicate recipe IDs on import**: Merge mode filters out items with existing IDs to prevent duplicates.
-- **Settings excluded**: Export/import covers ingredients, equipment, recipes, and deduction history. Settings (API key, model preference) stay local to each device.
-- **Deduction history cap**: Storage limits deduction history to 30 records (`saveDeductionRecord` slices to 30). Both export and import respect this cap — `setDeductionHistory` slices to 30 on write, and merge deduplicates by record `id` before concatenating.
-- **Camera not available on desktop**: Some desktops may not have cameras. Show appropriate error message.
-- **Multiple rapid scans**: Scanner should debounce — once a valid QR is found, stop scanning and show preview to prevent duplicate imports.
-- **QR code in poor lighting**: Use `jsQR` with `inversionAttempts: 'attemptBoth'` to handle inverted QR codes.
+- Recipe with huge text → file size trivial (no QR-style ceiling).
+- Sharing while offline → works (no network in path).
+- Receiving a recipe file that is also a full-sync duplicate (same id) → fresh id add.
+- `launchQueue` consumer registered before first paint (effect runs on mount — must
+  not miss launches; register unconditionally when available).
+- PWA not installed → file_handlers inert → picker fallback (works in any tab).
+- Slug collision in filename → harmless (filename only).
+
+## Open Questions
+
+- Desktop share-dialog dismissal yields no file (silent by design). If testing shows
+  confusion on Windows/Linux, add a secondary "Save .json" affordance to the Share
+  action (small follow-up, not blocking).
+- Stretch `share_target` (Android share-sheet → straight into Kukito, custom SW
+  migration) — deferred unless requested.
+- Whether to expose "Share" anywhere else (e.g. AI-chat recipe cards) — out of scope
+  unless requested; entry points are RecipeCard + RecipeDetailModal per requirements.
 
 ## Implementation Notes
 
-- The `qrcode` library works in browser via its bundled `browser.js` entry. With Vite, `import QRCode from 'qrcode'` resolves correctly.
-- `jsQR` is a pure JS library with no dependencies — ideal for this use case.
-- `lz-string`'s `compressToUTF16`/`decompressFromUTF16` is chosen over `compressToEncodedURIComponent` because UTF16 is more compact for QR code payloads.
-- The QR prefix `KUKITO:` allows future expansion (e.g., `KUKITO:EQUIP:...` for equipment sharing).
-- Camera stream must be explicitly stopped (`stream.getTracks().forEach(t => t.stop())`) when the scanner modal closes to release the camera.
-- Use `useRef` for video and canvas elements in the scanner to avoid re-renders.
-- The scanner should use `requestAnimationFrame` or `setInterval` (~100ms) to periodically capture and decode frames.
-- Follow the existing modal pattern: `fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4` with inner card `max-w-md bg-slate-900 border border-slate-800 rounded-2xl`.
-- Use lucide-react icons: `QrCode` for share button, `Camera` or `ScanLine` for scan button, `Download` for QR download.
+- Follow the Phase 1 codebase patterns: services own format/validation; App owns
+  state; modals use the established overlay classes; errors surface via toast or
+  inline blocks — never thrown past React.
+- Knowledge update after approval: extend `docs/` (recipe-sharing section — likely a
+  new `docs/recipe-sharing.md` or a section appended to `docs/data-export-import.md`)
+  and note the QR → share-sheet pivot (candidates for a short ADR).
+- Restore instructions for the QR stash are obsolete; `task.md` Phase 2 restore
+  section is superseded (stash kept dormant per user decision).
+
+---
+
+# SUPERSEDED — Original QR design (reference only, do not implement)
+
+## Objective *(original)*
+
+Enable users to sync their Kukito! data between devices (PC ↔ Mobile) via JSON file export/import, and share individual recipes with others via QR code scan.
+
+*(Phase 1 half of this objective shipped; the QR half is replaced by the design above.)*

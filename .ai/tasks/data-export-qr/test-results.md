@@ -1,84 +1,111 @@
-# Test Results: Data Export & QR Code Recipe Sharing
+# Test Results: Data Export & Recipe Sharing
 
-Validation performed 2026-10-03.
-
-> **Phase 2 (QR) note — updated 2026-10-03:** the QR results below were produced by the
-> original `compressToUTF16` string implementation. That implementation was later found
-> **broken for real recipes** (UTF-8 byte expansion exceeded QR capacity — a real 3,736-char
-> recipe failed to generate) and was replaced with a byte-payload + EC level L fix in
-> `src/services/qrCode.ts`. The fix passed `tsc --noEmit` and `npm run build`, but its
-> smoke-test re-run was not completed before the Phase 2 changes were stashed
-> (stash entry with "Phase 2 Recipe QR", see `task.md`). **Phase 1 results below remain valid;
-> Phase 2 QR tests must be re-run against the byte API before review.**
-> A regression fixture (`recipe-sample.json`, the real burger recipe) and updated byte-API
-> tests were added to the harness in `/tmp/kukito-smoke/test.mjs` but the suite was not
-> executed after those edits.
+Validation performed 2026-10-04 (Phase 2 v2 — share-sheet implementation), re-run
+2026-11-24 after the review fix (parser scalar-field guards).
 
 ## Tests
 
 Service-level smoke test — executes the **real compiled sources** of
-`src/services/export.ts`, `src/services/qrCode.ts`, and `src/services/storage.ts`
-(via `tsc --module commonjs` into `/tmp/kukito-smoke/out`, run under Node with a
-`localStorage` polyfill).
+`src/services/export.ts`, `src/services/recipeShare.ts`, and `src/services/storage.ts`
+(via `tsc --module commonjs` into `/tmp/kukito-smoke/out`, run under Node 24 with a
+`localStorage` polyfill and DOM/navigator stubs where needed).
 
-### Phase 1 — Data Export/Import (12 checks) — RE-RUN after review fixes: **12/12 PASS** (2026-10-03)
+Harness: `/tmp/kukito-smoke/test-phase2.mjs`
 
-- PASS — `exportAllData` produces versioned envelope with all 4 collections (settings excluded)
-- PASS — `parseImportFile` accepts a valid envelope round-trip
-- PASS — `parseImportFile` rejects non-JSON
-- PASS — `parseImportFile` rejects missing `data` section
-- PASS — `parseImportFile` rejects non-array collection
-- PASS — merge mode: adds new items, skips existing ids, dedupes deduction history
-- PASS — replace mode: overwrites collections, caps deduction history at 30
-- PASS — `storageService.setDeductionHistory` persists and caps at 30 (real compiled storage service)
-- PASS — `parseImportFile` rejects envelope without `exportedAt` (non-string/empty too) — review finding 1
-- PASS — `parseImportFile` rejects unsupported versions (`2`, `99`, `"1"`) with a clear "newer version" message; missing version still reported as missing — review suggestion 3
-- PASS — `parseImportFile` rejects malformed records (`null`, `42`, missing `id`, non-string `id`, valid-then-malformed) in every collection — review finding 2
-- PASS — `parseImportFile` still accepts a real `exportAllData` envelope after validation tightening
+### Phase 2 v2 — Recipe sharing via share sheet (11 checks): **11/11 PASS**
 
-Review finding 2's component half (try/catch around apply/persist with the error
-rendered inside the preview modal) and suggestion 4 (apply failures surfaced instead
-of silent partial writes) are UI behavior — covered by `tsc`/build only, not the
-service harness (no DOM test tooling in this repo).
+- PASS — `buildRecipeShareFile` → `parseRecipeShare` round-trips EXACTLY (filename
+  pattern, `application/json` type, `sharedAt` preserved, no settings/API key in payload)
+- PASS — `isRecipeShareFile` sniffs recipe files vs export envelopes vs garbage vs
+  arrays (never throws)
+- PASS — `parseRecipeShare` rejects 29 malformed-payload cases (wrong type, version
+  `2`/`"1"`/missing, missing/empty `sharedAt`, missing/null/array recipe, empty id,
+  non-string title, non-array ingredients/steps/equipment, null items, non-string
+  names/units/headlines/descriptions, non-finite amounts, non-string
+  `ingredientNames` entries, non-array `tips`) — every message starts with
+  `Invalid recipe file` and names the offending field
+- PASS — `parseRecipeShare` gives a `Settings → Data Sync` hint for a full data
+  export file (file-handler default-open scenario)
+- PASS — `addSharedRecipeToCollection`: keeps a free id, fresh `recipe-<ts>` id on
+  collision, never overwrites or mutates existing data
+- PASS — `downloadJsonFile` writes expected filename/contents and revokes the object URL
+- PASS — `downloadExportFile` still downloads a valid version-1 envelope (Phase 1
+  regression after the `downloadJsonFile` extraction)
+- PASS — `shareRecipe` without Web Share support → downloads the recipe file
+- PASS — `shareRecipe` with `canShare() === false` → downloads (Firefox desktop path)
+- PASS — `shareRecipe` branches: share success → `'shared'`; `AbortError` dismissal →
+  `'dismissed'` with **no** download; other share error → download fallback
+- PASS — `shareRecipe` reports `'failed'` when the download fallback also fails
+  (no DOM)
 
-### Phase 2 — QR Recipe Sharing (6 checks) — **STALE, not re-run** (Phase 2 stashed)
+### 2026-11-24 re-run after the review fix (23 checks): **23/23 PASS**
 
-- PASS — `generateRecipeQrDataUrl` returns a PNG data URL
-- PASS — QR payload round-trips: encode → render pixels → `jsQR` decode → original recipe recovered
-- PASS — `decodeQrPayload` rejects payloads without the `KUKITO:` prefix
-- PASS — `decodeQrPayload` rejects corrupted compressed payloads
-- PASS — `decodeQrPayload` rejects payloads decompressing to non-recipe JSON
-- PASS — `generateRecipeQrDataUrl` rejects oversized recipes (incompressible payload > 2800 chars)
+The harness was recompiled from the real sources and re-run after adding scalar-field
+guards to `parseRecipeShare`:
 
-(These 6 passed in the original 14/14 run against the pre-fix string implementation;
-they must be re-run against the byte API after the stash is restored — see top note.)
+- P2-03 rejection table extended **29 → 35 cases** with the review's crash vectors:
+  non-string `description`/`cuisine`/`difficulty` (object/array/number) and
+  non-finite/non-number `servings`/`prepTimeMinutes`/`cookTimeMinutes` — each message
+  starts with `Invalid recipe file` and names the offending field
+- New assertion in P2-03: a **minimal recipe** (only `id`/`title` + empty arrays) is
+  still accepted, proving the optional scalar fields remain render-safe when omitted
+- Adversarial probe re-run: the crafted payload from the review's Probe A (non-primitive
+  scalar fields) is now **rejected** — `Invalid recipe file: recipe.description must be a string`
+- All other 22 checks unchanged and passing (Phase 1 regressions + share paths)
+- Re-run once more **after `npm install`** (lockfile sync, chore commit `6044ef2`) — 23/23 again
+- Reviewer re-review re-run (2026-11-24): recompiled current sources → **23/23 PASS**;
+  Probe A payload rejected (`recipe.description must be a string`); `build` PASS
+  (876.36 KiB); `npm ls --depth=0` exit 0. One noted nuance (SUGGESTION R1 in
+  `review.md`): the two cases named "Infinity" serialize to `null` via
+  `JSON.stringify`, so they exercise `null` rejection — the `Number.isFinite` guard
+  itself is reachable via crafted `1e400` input (verified: `JSON.parse` → `Infinity`).
 
-Note: earlier failures in this suite were test-harness bugs (wrong storage key
-`kukito_deduction_history_v1` vs real `kukito_deductions_v1`; an oversized-recipe
-fixture padded with repeating `x` that lz-string compressed below the limit), not
-implementation bugs. Fixed in the harness.
+### Phase 1 regression (12 checks) — **12/12 PASS** (re-run after `export.ts` refactor)
+
+All 12 original checks pass unchanged (envelope contract, validation rejections
+`exportedAt`/version/item-shape, merge/replace semantics, 30-cap, settings exclusion).
+
+**Combined: 23/23 PASS** (2026-10-04).
+
+### Phase 2 QR (historical) — superseded, not run
+
+The QR checks recorded in git history (6 checks, byte-API re-run never completed) are
+obsolete: the QR approach was rejected 2026-10-04 and the implementation lives dormant
+in `stash@{0}`. Not applicable to the current design.
 
 ## Build
 
-- `npm run build` — PASS (re-run 2026-10-03 after review fixes: 8 entries, 838.05 KiB precache)
+- `npm run build` — PASS (2026-10-04; precache 8 entries / 846.45 KiB; built manifest
+  verified to contain `file_handlers` with `accept: application/json [.json]`)
+- `npm run build` — PASS (2026-11-24; precache 8 entries / 876.34 KiB — size shift is
+  from the synced lockfile's dependency patch updates, chore commit `6044ef2`; built
+  `dist/manifest.webmanifest` re-verified to contain `file_handlers`)
 
 ## Lint / Static Analysis
 
-- `npx tsc --noEmit` — FAIL (1 pre-existing error unrelated to this task:
-  `src/main.tsx(4,8): TS2882` — side-effect import of `./index.css`.
-  `src/main.tsx` is untouched by this task; no new type errors were introduced.
-  Re-run 2026-10-03 after review fixes: same single pre-existing error, no new errors.)
+- `npx tsc --noEmit` — only the pre-existing error unrelated to this task:
+  `src/main.tsx(4,8): TS2882` (side-effect import of `./index.css`). `src/main.tsx`
+  is untouched; **no new type errors** were introduced.
 
 ## Notes
 
-- No lint/test scripts exist in this repository (per AGENTS.md); the smoke test above is
-  an ad-hoc harness kept outside the repo (`/tmp/kukito-smoke/`), not a committed test suite.
-- Browser/runtime smoke test **not performed**: no desktop browser is connected to this
-  session. UI flows (file picker, camera scanner, modal interactions) are therefore
-  compile-validated and logic-validated only, not visually verified.
-- QR camera scanning requires `getUserMedia` (HTTPS/localhost) — verify on a real device
-  during review.
+- No lint/test scripts exist in this repository (per AGENTS.md); the smoke test is an
+  ad-hoc harness kept outside the repo (`/tmp/kukito-smoke/`), not a committed suite.
+- `vite.config.ts` is outside `tsconfig.include` (`["src"]`), so the `file_handlers`
+  manifest member is validated by the production build + manifest inspection above.
+- Browser/runtime smoke test: **verified by the user on 2026-11-24 — "it works fine."**
+  (share sheet open/send, receive → preview → Add to Collection, and the fallback paths
+  were exercised on a real device/browser; the four flows previously listed as unverified
+  are now considered confirmed by user testing.) The flows for the record:
+  - share sheet open/dismiss on a real phone (needs HTTPS/localhost + device)
+  - file-tap → installed-PWA `launchQueue` launch (needs installed Chromium PWA;
+    first launch shows the OS permission confirmation)
+  - Settings → Import picker routing of a recipe file
+  - Firefox desktop download fallback
+- Two early harness failures (P1-06/P1-07) were **fixture bugs in the test** (expected
+  `'recipe-1'` but the fixture id is `'recipe-1712345678901'`), not implementation
+  bugs — fixed in the harness, then 23/23.
 
 ## Failures
 
-- None at the service level. See `tsc` note above for the pre-existing repo error.
+- None.
