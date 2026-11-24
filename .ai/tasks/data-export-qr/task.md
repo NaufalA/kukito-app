@@ -11,7 +11,16 @@ The work is split into two independent phases:
 
 ## Status
 
-**2026-11-24 — PHASE 2 v2: DEVICE-TESTED BY USER ("it works fine") → COMMITTED, KNOWLEDGE UPDATE.** User verified the share/receive flows on a real device/browser (see `test-results.md`). Feature changes committed; durable knowledge promoted to `docs/recipe-sharing.md` + `docs/decisions/0002-share-sheet-file-transfer.md`.
+**2026-11-24 — KNOWLEDGE UPDATE (Phase 2 COMPLETED).** Durable knowledge promoted from this task into `docs/`:
+
+- **Created** `docs/recipe-sharing.md` — behavior reference (send/fallback paths, v1 single-recipe payload contract, both receive paths, preview/add semantics, validation rules with the no-error-boundary rationale, platform matrix, deferred `share_target`, implementation map).
+- **Created** `docs/decisions/0002-share-sheet-file-transfer.md` — ADR for the share-sheet decision (QR rejected, clipboard/WebRTC/backend rejected, `share_target` deferred; consequences).
+- **Updated** `docs/data-export-import.md` — cross-link: the Settings Import picker sniffs recipe-share files and routes them to the recipe preview.
+- **Updated** `README.md` — intro sentence, Share Recipes bullet under Recipe Collection, docs tree, services tree (`recipeShare.ts`).
+
+Temporary task artifacts (checklists, probe notes, review history) intentionally stay in `.ai/tasks/data-export-qr/` and are not promoted.
+
+**2026-11-24 — PHASE 2 v2: DEVICE-TESTED BY USER ("it works fine") → COMMITTED (`76de903`), KNOWLEDGE UPDATE.** User verified the share/receive flows on a real device/browser (see `test-results.md`). Feature changes committed; durable knowledge promoted to `docs/recipe-sharing.md` + `docs/decisions/0002-share-sheet-file-transfer.md`.
 
 **2026-11-24 — PHASE 2 v2 RE-REVIEW: APPROVED (see `review.md`).** The reviewer independently re-verified the fix: scalar guards close every recipe-field render-crash vector (full re-audit of JSX render paths in `src/components`), no false rejection of app-generated recipes (RecipeModal `Number(...)` coercion + Gemini `z.fromJSONSchema` required typed fields), `Number.isFinite` reachable via crafted `1e400` input. Validation re-run by the reviewer: harness **23/23 PASS** (35-case table), Probe A payload rejected, `tsc` only the pre-existing error, `build` PASS, manifest intact, `npm ls` exit 0. Chore commit `6044ef2` verified to contain exactly `.tool-versions` + synced `package-lock.json`. One new SUGGESTION (R1): two harness cases named "Infinity" serialize to `null` — naming nuance only, no code change required.
 
@@ -135,9 +144,8 @@ Superseded QR implementation (dormant, in `stash@{0}` — do not restore): `qrCo
 
 ## Next Step
 
-Browser/device verification of the share and receive flows listed in
-`test-results.md` (share sheet open/dismiss, file-tap → installed-PWA `launchQueue`
-launch, picker routing, Firefox fallback), then the knowledge-update phase
-(documenting recipe sharing in `docs/`). The feature changes remain **uncommitted**
-pending the user's instruction to commit; the `.tool-versions` + `package-lock.json`
-chore is already committed as `6044ef2`.
+**COMPLETED.** Phase 2 shipped (`76de903`), user device-tested, re-review APPROVED,
+knowledge updated to `docs/`. Remaining optional items: SUGGESTION R1 (harness case
+naming, ad-hoc harness only), optional version-message wording (Phase 1 precedent),
+and the deferred `share_target` stretch goal. The docs/README changes from the
+knowledge update are pending a commit.

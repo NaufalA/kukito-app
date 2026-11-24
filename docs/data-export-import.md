@@ -7,6 +7,11 @@ both from the **Settings** tab's **Data Sync** section.
 
 Design rationale lives in [ADR 0001 — Versioned JSON envelope for data portability](decisions/0001-versioned-json-envelope.md).
 
+The same **Settings → Import** picker also handles single-recipe share files: the
+picked file is sniffed first, and recipe-share payloads
+(`type: "kukito-recipe"`) are routed to the recipe preview instead of the
+four-collection import flow — see [Recipe Sharing](recipe-sharing.md).
+
 ## Export scope
 
 An export file contains exactly four collections:

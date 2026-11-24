@@ -1,6 +1,6 @@
 # Kukito! 🤌 — Smart Kitchen & Recipe AI
 
-A mobile-first, offline-ready Progressive Web App (PWA) built with **React 19, TypeScript, Tailwind CSS v4, and Vite**. Kukito empowers home cooks to manage kitchen inventory, track equipment, chat with an integrated Google Gemini AI Chef to generate recipes tailored to what's in stock, cook with an editable ingredient deduction and undo system, and sync the whole kitchen between devices via JSON export/import.
+A mobile-first, offline-ready Progressive Web App (PWA) built with **React 19, TypeScript, Tailwind CSS v4, and Vite**. Kukito empowers home cooks to manage kitchen inventory, track equipment, chat with an integrated Google Gemini AI Chef to generate recipes tailored to what's in stock, cook with an editable ingredient deduction and undo system, sync the whole kitchen between devices via JSON export/import, and share individual recipes device-to-device through the OS share sheet.
 
 ---
 
@@ -28,6 +28,7 @@ A mobile-first, offline-ready Progressive Web App (PWA) built with **React 19, T
 ### 📖 4. Recipe Collection & Stock Matching
 - **Match Indicators**: Real-time badges showing *"Ready (All In Stock)"* or missing item counts for every recipe.
 - **Recipe Details**: Prep/cook times, difficulty ratings, ingredient checklists, and step-by-step instructions.
+- **Share Recipes**: Send any single recipe to another device via the OS share sheet (Quick Share / AirDrop / messaging) or a downloaded `.json` file; the receiver previews it before adding — documented in [`docs/recipe-sharing.md`](docs/recipe-sharing.md).
 
 ### ⏱️ 5. Interactive Cooking Mode
 - Step-by-step checkable progress list.
@@ -76,8 +77,10 @@ kukito-app/
 ├── AGENTS.md                    # Repository rules & AI agent workflow
 ├── docs/
 │   ├── data-export-import.md    # Data export/import behavior & file format reference
+│   ├── recipe-sharing.md        # Single-recipe share-sheet behavior & payload reference
 │   └── decisions/
-│       └── 0001-versioned-json-envelope.md  # ADR: versioned JSON export envelope
+│       ├── 0001-versioned-json-envelope.md  # ADR: versioned JSON export envelope
+│       └── 0002-share-sheet-file-transfer.md  # ADR: share-sheet recipe transfer
 ├── src/
 │   ├── components/
 │   │   ├── ai/                  # AI Chef chat interface & recipe cards
@@ -90,6 +93,7 @@ kukito-app/
 │   ├── services/
 │   │   ├── gemini.ts            # Google Gemini API client & offline generator
 │   │   ├── export.ts            # Export envelope, import validation, merge/replace
+│   │   ├── recipeShare.ts       # Single-recipe share payload, parse/validate, share sheet
 │   │   └── storage.ts           # Typed localStorage persistence
 │   ├── types/
 │   │   ├── index.ts             # Core data models (Ingredient, Equipment, DeductionRecord, …)
