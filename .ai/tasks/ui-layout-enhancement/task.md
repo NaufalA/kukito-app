@@ -9,8 +9,10 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-DESIGN_READY — all decisions confirmed (2026-11-27); awaiting implementation
-go-ahead. Phase 1 can ship independently of the rest.
+REPLANNED (2026-11-30). The all-at-once implementation was abandoned after two
+exhausted usage limits; uncommitted work is preserved in `stash@{0}` and the
+`feature/ui-layout-enhancement` branch no longer exists. Execution is now split into
+19 independently shippable phases ordered **XS → M** (see `phases.md`).
 
 ## Decisions (confirmed with user, 2026-11-27)
 
@@ -86,22 +88,41 @@ go-ahead. Phase 1 can ship independently of the rest.
 
 ## Phases
 
-| Phase | Scope | Depends on |
-|---|---|---|
-| 1 | App shell + chrome cleanup + chat fix + pantry chips | — |
-| 2 | Theme tokens (dark parity) + light palette + system default | 1 |
-| 3 | Extract surface content components from modals | 1 |
-| 4 | Workspace panes, resize, persistence | 2, 3 |
-| 5 | Cooking guide layout modes (paged + list) | 3 |
-| 6 | Version tag in Settings | — |
+One phase per session/commit; stop at the end of each. Full scope, file lists and
+acceptance criteria live in `phases.md`.
+
+| # | Phase | Effort | Deps |
+|---|---|---|---|
+| 1 | Version tag in Settings | XS | — |
+| 2 | Chrome cleanup (gear, AI CTA, AI badge) | XS | — |
+| 3 | Pantry filter chips + `no-scrollbar` | XS | — |
+| 4 | Manifest orientation + viewport + input sizing | S | — |
+| 5 | App shell + chat composer fix | S | — |
+| 6 | Theme foundation (tokens, dark parity) | S | 5 |
+| 7 | Theme migration A: shell + pantry + equipment | M | 6 |
+| 8 | Theme migration B: recipes + modals | M | 6 |
+| 9 | Theme migration C: AI + settings + onboarding | M | 6 |
+| 10 | Light palette + system default + Appearance | M | 7–9 |
+| 11 | Cooking guide: `ListSteps` + setting field | S | 8, 10 |
+| 12a | Cooking guide: `PagedSteps` + renderer map | M | 11 |
+| 12b | Cooking guide: switcher + Settings + default rule | S | 12a |
+| 13a | Extract `RecipeDetailContent` | S | 8, 10 |
+| 13b | Extract `RecipeEditorContent` | S | 8, 10 |
+| 14 | Workspace foundation (state, single-pane host) | M | 5, 12b, 13b |
+| 15a | Pane chrome + tab routing | M | 14 |
+| 15b | Dock detail/editor/guide + narrow fallback | M | 15a |
+| 16 | Resize + layout persistence | M | 15a |
+
+No phase is rated L: the previously "L" work is split at natural seams (12, 13, 15).
+Do not merge the halves.
 
 ## Artifacts
 
-- `design.md` — full technical design (token naming options, pane model, phases)
+- `phases.md` — ordered execution plan (scope, files, acceptance, stop points)
+- `design.md` — full technical design (token naming, pane model, subsystem details)
 - Related: `.ai/tasks/persistence-rework/` — workspace layout moves from
   localStorage to IndexedDB there
 
 ## Next Step
 
-Implement Phase 1 (shell, chrome cleanup, chat fix, pantry chips) and commit it
-independently; then Phase 2 (theme tokens).
+Implement **Phase 1 (version tag)** only, commit it, and stop. Then Phase 2.

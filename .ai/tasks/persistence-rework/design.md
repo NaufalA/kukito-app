@@ -159,8 +159,9 @@ Triggered inside `init()` when `meta.migratedAt` is absent:
 1. For each legacy key: `localStorage.getItem` → `JSON.parse` in `try/catch`.
    - Collections must be arrays; `settings` must be an object. Invalid records are
      skipped (not fatal).
-2. Split `settings.geminiApiKey` out into `credentials` (Phase 2; in Phase 1 it is
-   copied as-is).
+2. Copy the `credentials` key as-is. The key was split out of `settings` on
+   localStorage in Phase 6, so migration does not need to understand
+   `UserSettings` internals.
 3. `adapter.setMany([...])` in one transaction, then write `meta.migratedAt`.
 4. Only after the transaction resolves, remove the legacy keys.
 5. If the transaction fails: keep localStorage intact, do **not** set the flag, and
@@ -180,7 +181,7 @@ browser." The app remains fully functional.
 
 - IndexedDB writes are visible to other tabs, but each tab's in-memory cache is not.
 - v1 assumption: single tab. Documented.
-- Optional Phase 3: a `BroadcastChannel('kukito')` message after each write, and
+- Optional Phase 9: a `BroadcastChannel('kukito')` message after each write, and
   listeners refresh the affected cache key. Not required for correctness of a single
   tab.
 
@@ -189,7 +190,7 @@ browser." The app remains fully functional.
 `setChatHistory` caps persisted messages at 200, preserving the first welcome message
 and the most recent 199. The in-memory list is capped the same way so reloads match.
 
-## Credentials split (Phase 2)
+## Credentials split (Phase 6)
 
 **This is a storage-location change, not a session-policy change.** The key remains
 persisted in IndexedDB and is read at boot, so the user enters it once and never
@@ -274,31 +275,29 @@ policy, listed under "Security reality" as a possible later choice.
 
 ## Implementation
 
-### Phase 1 — Adapter, facade, migration, boot (behavior-neutral)
+Execution is split into 9 independently shippable phases, ordered XS → M and
+constrained only by hard dependencies. The ordered checklist, per-phase file lists,
+acceptance criteria and stop points live in `phases.md`; this section maps the
+subsystems to that order.
 
-1. Add the adapter interface, IDB implementation, localStorage fallback, and keys.
-2. Implement the facade over the cache + write queue; keep every existing method
-   name and signature (reads sync, writes void).
-3. Implement `init()` + one-shot migration.
-4. `main.tsx` awaits init; add the static loader and `BootError`.
-5. `App.tsx` reset uses `storageService.clear()`.
-6. Validate: existing data survives, export/import still works, `npm run build`.
+| Phase group | Phases | Subsystem | Design reference |
+|---|---|---|---|
+| Independent wins | 1–3 | chat cap, keys/interface, Gemini header | Architecture / Flow, Credentials split |
+| Adapter | 4 | IndexedDB adapter + `fake-indexeddb` harness | Architecture / Flow |
+| Facade | 5 | cache + write queue, still localStorage-backed | Architecture / Flow |
+| Credentials | 6 | key out of `UserSettings` | Credentials split |
+| Migration | 7 | boot + one-shot IndexedDB migration | Architecture / Flow, Data / Database Changes |
+| Hardening | 8–9 | reset/atomic import, resilience | Error Handling |
 
-### Phase 2 — Credentials + transport hardening
+Rules carried from the design:
 
-1. Remove `geminiApiKey` from `UserSettings`; add `Credentials`.
-2. Move migration logic for the key; update `App`, `SettingsView`, onboarding.
-3. Switch `listGeminiModels` to the header.
-4. Validate: saved key survives reload; AI chat works; export contains no key.
-
-### Phase 3 — Resilience
-
-1. Atomic `applyImport` (single transaction) and awaited error surfacing in the
-   import preview.
-2. Chat cap (200).
-3. `whenIdle()` on `visibilitychange`.
-4. Optional `BroadcastChannel` cache refresh.
-5. Optional fallback notice UI.
+- The adapter is tested before the app depends on it (Phase 4 before Phase 7).
+- The facade keeps every existing method name and synchronous read (Phase 5).
+- Credentials are split on localStorage before the IndexedDB migration (Phase 6
+  before Phase 7), so the migration only copies keys.
+- Migration is done alone; reset/import and resilience follow (Phases 8–9).
+- No phase may end without `npm run build` passing (and `npm run test:storage` from
+  Phase 4).
 
 ## Testing
 

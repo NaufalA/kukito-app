@@ -475,107 +475,27 @@ which is why light mode uses orange-700 (`#C2410C`) for `primary` and amber-700
 
 ## Implementation
 
-### Phase 1 — Shell, chrome, chat, pantry filter
+Execution is split into 19 independently shippable phases, ordered XS → M and
+constrained only by hard dependencies. The ordered checklist, per-phase file lists,
+acceptance criteria and stop points live in `phases.md`; this section maps the
+subsystems to that order.
 
-1. **Shell.** Root becomes `flex h-dvh flex-col`; remove `pb-20`; `main` becomes
-   `flex-1 min-h-0 overflow-y-auto`; `BottomNav` drops `fixed`/`left-0`/`right-0`
-   and becomes `shrink-0`. Keep `safe-pb`. `Toast` offset becomes
-   `top-[calc(env(safe-area-inset-top,0px)+4.5rem)]` so it clears the header.
-2. **Chat.** Replace `h-[calc(100vh-140px)]` with `h-full min-h-0 flex flex-col`;
-   mark toolbar/composer `shrink-0` and the message list `flex-1 min-h-0`.
-3. **Chrome cleanup.** Delete the header gear button and its `onOpenSettings` prop;
-   delete the Recipes "Ask AI Chef" button; delete the AI badge span and the now
-   unused `Sparkles` import. Keep the chat's "Connect Gemini Key" button — it is a
-   contextual call to action, not a navigation duplicate.
-4. **Pantry filter.** `CategoryFilter` becomes `flex flex-wrap gap-2` (no
-   `overflow-x-auto`); add the `other` category; keep counts. Define a real
-   `no-scrollbar` utility in `index.css` (`@utility`) for `QuickPrompts`, which
-   keeps horizontal scrolling by design.
-5. **Viewport/manifest.** Remove `maximum-scale=1.0, user-scalable=no` from the
-   viewport meta and change manifest `orientation` to `any`. Because zoom is now
-   allowed, raise every `<input>`/`<select>`/`<textarea>` to a 16px effective font
-   size (current `text-xs` inputs) so iOS does not auto-zoom on focus; keep the
-   smaller visual scale via padding/letter-spacing if needed.
-6. **Optional:** `animate-in`/`slide-in-from-top` on `Toast` come from
-   `tailwindcss-animate`, which is not installed, so the toast has no animation.
-   Replace with a small `@keyframes` class or leave as-is (no dependency added).
+| Phase group | Phases | Subsystem | Design reference |
+|---|---|---|---|
+| Independent quick wins | 1–4 | version tag, chrome, pantry chips, viewport | §7, §1 |
+| Shell | 5 | flex shell + chat fix | §1, §2 |
+| Theme | 6–10 | tokens, three migration slices, light/system | Token Naming Options |
+| Cooking guide | 11–12b | list extraction, paged mode, switcher/default | §8 |
+| Surfaces | 13a–13b | detail/editor content extraction | §4 |
+| Workspace | 14–16 | foundation, panes/routing, resize/persistence | §3, §5, §6 |
 
-### Phase 2 — Theme
+Rules carried from the abandoned all-at-once attempt:
 
-1. Create `src/styles/theme.css`; move scrollbar colors to tokens; import it from
-   `index.css`.
-2. Replace all 654 literal utilities with tokens, in this order: common components
-   → pantry/equipment → recipes → ai → settings → modals. Dark values are identical
-   to today, so Phase 2a is visually neutral.
-3. Add light values, `data-theme` application, the boot script, and the Settings
-   Appearance control (Phase 2b).
-4. Acceptance check:
-   `grep -rE '(slate|orange|emerald|red|amber|blue)-[0-9]{2,3}' src` returns nothing
-   outside `theme.css`; `#0b0f19` appears only in `theme.css`/`index.html`.
-
-### Phase 3 — Surface extraction (no behavior change)
-
-- Split `RecipeDetailModal` → `RecipeDetailContent` + existing modal shell.
-- Split `RecipeModal` → `RecipeEditorContent` + modal shell.
-- Split `CookingGuideModal` → `CookingGuideContent` + modal shell.
-- Extract the per-step ingredient-chip logic (currently inline at
-  `CookingGuideModal.tsx:176-195`) into `StepIngredientChips`.
-- Modal wrappers keep their current props, so `App.tsx` does not change in this
-  phase.
-
-### Phase 4 — Workspace panes
-
-1. `useWorkspace` reducer: `navigateTab`, `openSurface`, `closePane`, `togglePin`,
-   `focusPane`, `resizePanes`.
-2. `Workspace` renders the grid at `lg`, the single active surface below `lg`.
-3. `Pane` + `PaneHeader` + `ResizeHandle`; `SurfaceHost` maps surfaces.
-4. `App.tsx` routes open actions through the workspace on wide screens and keeps
-   the existing modal state below `lg`.
-5. Persist `{ rootTab, pinned, widthPct }[]` + active index under
-   `kukito_workspace_v1`. Only root tabs are persisted — never detail/editor/guide
-   stacks — so unsaved editor state is never restored and deleted recipe ids cannot
-   resurface.
-6. `useMediaQuery('(min-width: 1024px)')` with `matchMedia` change listener.
-
-### Phase 5 — Cooking guide layout modes
-
-1. Extract the existing checklist into `ListSteps` with identical behavior
-   (tap-to-toggle, timer above, footer finish) — no visual change.
-2. Add `PagedSteps`: a `flex h-full snap-x snap-mandatory overflow-x-auto` track with
-   the scrollbar hidden; each page `min-w-full snap-center`.
-   - `currentStep` derived from `scrollLeft / clientWidth`; buttons call
-     `scrollTo({ left: index * width, behavior: reducedMotion ? 'auto' : 'smooth' })`.
-   - Layout: timer bar (`shrink-0`) → track (`flex-1 min-h-0`) → controls
-     (`shrink-0`); long steps scroll inside their page, not the overlay.
-   - Type: headline `text-lg lg:text-2xl`, description `text-base lg:text-3xl`
-     `leading-relaxed`; step badge `text-sm lg:text-base`.
-   - Controls: Prev / "Mark done & next" / Next, progress bar + "Step n of m"; the
-     last page's primary action is "Dish Finished! Deduct Ingredients".
-   - Paged mode does not toggle completion by tapping the page body (it fights
-     swipe); the explicit button is the only toggle. List mode keeps tap-to-toggle.
-   - Keyboard: ArrowLeft/ArrowRight/Home/End; `aria-roledescription="carousel"`,
-     `aria-live="polite"` on the counter, reduced motion respected.
-3. `CookingGuideContent` becomes the state owner and switches renderers; mode changes
-   preserve `completedSteps` + `currentStep` (scroll the active step into view when
-   switching to list).
-4. Add `cookingGuideLayout` to `UserSettings` and the default-resolution rule to
-   `storageService.getSettings()`.
-5. Quick layout menu in the guide header + a "Cooking Guide" section in Settings; both
-   write the same setting.
-6. Edge cases: 0 steps → empty state + finish action; 1 step → no arrows/dots; timer
-   state survives page changes and mode switches.
-7. Validate both modes, mid-cook switching, and the fresh-vs-existing default;
-   `npm run build`.
-
-### Phase 6 — Version tag (independent)
-
-1. Add the `define` entries to `vite.config.ts` and `src/env.d.ts`.
-2. Create `AboutSection` and render it as the last block of `SettingsView`, below the
-   Danger Zone, as a muted centered footer.
-3. Verify with a production build (`npm run build && npm run preview`) that the
-   version matches `package.json` and the timestamp is the build time, not the page
-   load time.
-4. Release process: bump `package.json` `version`; nothing else needs editing.
+- Theme migration happens **after** the shell and **before** any new component work.
+- Cooking guide and surface extraction happen **before** the workspace.
+- No phase may end without `npm run build` passing and the app usable.
+- If a phase cannot be completed in one session, split it (as 12/13/15 already are)
+  rather than continuing into the next phase.
 
 ## Files
 
@@ -625,7 +545,7 @@ which is why light mode uses orange-700 (`#C2410C`) for `primary` and amber-700
   workspace key helpers
 - `src/types/index.ts` — `theme` union + `CookingGuideLayout`
 - `vite.config.ts` — manifest `orientation: 'any'`; `define` for version/build time
-- All remaining components — literal color → token migration (Phase 2):
+- All remaining components — literal color → token migration (Phases 7–9):
   `IngredientCard`, `IngredientModal`, `EquipmentCard`, `EquipmentModal`,
   `OnboardingModal`, `RecipeCard`, `RecipeCardAi`, `DeductionModal`,
   `RecipeShareModal`, `ExportImportSection`, `Toast`
@@ -693,7 +613,7 @@ None public. Internal props change:
 No automated suite exists. Validation plan:
 
 1. `npm run build` after each phase.
-2. `grep` acceptance for literal colors (Phase 2).
+2. `grep` acceptance for literal colors (Phases 7–9).
 3. Manual matrix:
    - phone portrait 375×667 and 390×844: no horizontal scroll, composer visible,
      chat scrolls, bottom nav clears safe area;
@@ -747,9 +667,10 @@ None. All decisions were confirmed with the user on 2026-11-27:
 
 ## Implementation Notes
 
-- Phase 1 is shippable and low-risk; it removes the chat bug and the two duplicate
-  entry points without touching the layout model. Do it first and commit separately.
-- Phase 2 must land before Phases 3–5 so new markup is written with tokens.
+- Phases 1–3 are independent quick wins: version tag, chrome cleanup, pantry chips.
+  Each is low-risk and does not touch the layout model.
+- Phase 6 (theme foundation) must land before migrations 7–9 and before any new
+  component work (11–16), so markup is written against tokens.
 - Do not introduce a carousel, resize, or theming dependency.
 - Keep `App.tsx` as the single state owner; the workspace is layout state only.
 - Use container queries inside panes. Viewport breakpoints inside a resizable pane

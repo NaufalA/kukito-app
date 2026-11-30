@@ -9,9 +9,10 @@ independently later.
 
 ## Status
 
-DESIGN_READY — direction and open questions confirmed (2026-11-27); awaiting
-implementation go-ahead. Independent of `.ai/tasks/ui-layout-enhancement/`, but that
-task's workspace layout key moves here.
+REPLANNED (2026-11-30). Execution is split into 9 independently shippable phases
+ordered **XS → M** (see `phases.md`); the previous three-phase grouping was too
+coarse. Independent of `.ai/tasks/ui-layout-enhancement/`, but that task's workspace
+layout key moves here.
 
 ## Decisions (confirmed with user, 2026-11-27)
 
@@ -42,11 +43,32 @@ task's workspace layout key moves here.
 - [ ] `listGeminiModels` stops putting the key in the URL query string
 - [ ] `fake-indexeddb` adapter harness runnable via `npm run test:storage`
 
+## Phases
+
+One phase per session/commit; stop at the end of each. Full scope, file lists and
+acceptance criteria live in `phases.md`.
+
+| # | Phase | Effort | Deps |
+|---|---|---|---|
+| 1 | Chat history cap | XS | — |
+| 2 | Storage keys + adapter interface + localStorage adapter | XS | — |
+| 3 | Gemini transport hardening (`x-goog-api-key`) | XS | — |
+| 4 | IndexedDB adapter + `fake-indexeddb` harness | S | 2 |
+| 5 | Facade over cache + write queue (still localStorage) | M | 2, 4 |
+| 6 | Credentials split (key out of `UserSettings`) | M | 5 |
+| 7 | Boot + migration to IndexedDB | M | 4, 5, 6 |
+| 8 | Reset + atomic import | S | 7 |
+| 9 | Resilience polish | S | 7 |
+
+No phase is rated L. Cross-task ordering with `ui-layout-enhancement` (workspace key,
+`UserSettings` defaults) is covered at the top of `phases.md`.
+
 ## Artifacts
 
-- `design.md`
+- `phases.md` — ordered execution plan (scope, files, acceptance, stop points)
+- `design.md` — full technical design (adapter, facade, migration, credentials)
+- Related: `.ai/tasks/ui-layout-enhancement/` — workspace layout key moves here
 
 ## Next Step
 
-Implement Phase 1 (adapter, facade, migration, boot) and validate with
-`npm run test:storage` + `npm run build`; then Phase 2 (credentials split).
+Implement **Phase 1 (chat history cap)** only, commit it, and stop. Then Phase 2.
