@@ -146,8 +146,17 @@ npm run preview
 
 ## 🌿 Git Branching Strategy
 
-- **`main`**: Production-ready, stable releases.
-- **`development`**: Active feature integration and development branch. Feature branches are branched off and merged back into `development`.
+- **`main`**: Production-ready, stable releases. Implementation work is not committed directly to `main`; it arrives through a Pull Request.
+- **`feature/<task-name>`**: One branch per implementation task, created from `main`.
+
+Implementation workflow:
+
+1. Create `feature/<task-name>` from the current `main` before starting.
+2. Commit the implementation on that feature branch.
+3. Push the branch and open a Pull Request targeting `main` when the task is complete.
+4. The human developer reviews and merges the Pull Request.
+
+A feature branch is scoped to one task from `.ai/tasks/`. Unrelated work gets its own branch.
 
 ---
 

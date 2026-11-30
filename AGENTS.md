@@ -199,7 +199,7 @@ PLANNING
     ↓
 DESIGN_READY
     ↓
-IMPLEMENTING
+IMPLEMENTING (on feature/<task-name> from main)
     ↓
 IMPLEMENTED
     ↓
@@ -209,8 +209,12 @@ APPROVED
     ↓
 KNOWLEDGE_UPDATE
     ↓
+PULL REQUEST → main
+    ↓
 COMPLETED
 ```
+
+The implementer opens the Pull Request; the human developer reviews and merges it.
 
 If the reviewer finds problems:
 
@@ -242,6 +246,7 @@ The Planner should plan before implementation and should not modify source code 
 
 The Implementer:
 
+- creates `feature/<task-name>` from `main` before starting
 - reads the approved task and design
 - implements the requested change
 - follows existing project patterns
@@ -249,6 +254,7 @@ The Implementer:
 - adds or updates validation where appropriate
 - runs available validation commands
 - reports actual results
+- opens a Pull Request to `main` when the task is complete
 - does not redesign the feature unless necessary
 
 If implementation reveals a material conflict with the approved design or a significant architectural ambiguity, stop and ask for clarification rather than silently making a product-level decision.
@@ -363,7 +369,24 @@ Unless explicitly requested by the user, agents must not:
 - push to a remote
 - modify tags
 
-The human developer controls commits, branch operations, merges, and pushes.
+The human developer controls merges, releases, and final approval. Feature-branch
+commits, pushes, and Pull Requests follow the rule below.
+
+### Implementation Branches and Pull Requests
+
+Implementation tasks follow a branch-and-PR workflow:
+
+1. Before implementation begins, create `feature/<task-name>` from the current
+   `main`.
+2. Commit the implementation on that feature branch. Never commit implementation
+   work directly to `main`.
+3. When the task is complete, push the feature branch and open a Pull Request
+   targeting `main`.
+
+For an authorized implementation task, creating the feature branch, committing on
+it, pushing it, and opening its Pull Request are part of the task and do not require
+separate instruction. These are the only exceptions to the branch, commit, and push
+restrictions above. Merging the Pull Request remains the human developer's decision.
 
 ### Protect Existing Changes
 
@@ -401,16 +424,28 @@ Review the resulting changes and verify that:
 
 ## Branch Strategy
 
-The repository currently uses:
+The repository uses:
 
-- `main` — production
-- `development` — active feature integration
+- `main` — production-ready, stable releases. Implementation work is not committed
+  directly to `main`; it arrives through a Pull Request.
+- `feature/<task-name>` — one branch per implementation task, created from `main`.
 
-Feature branches branch from and merge back into `development`.
+See "Implementation Branches and Pull Requests" under Git Workflow for the exact
+procedure.
 
-Agents should work within the currently selected branch unless the user explicitly instructs otherwise.
+Workflow:
 
-Agents must not switch, create, merge, or delete branches without explicit instruction.
+1. Create `feature/<task-name>` from the current `main`.
+2. Implement and commit on that branch.
+3. Open a Pull Request targeting `main` when the task is complete.
+4. The human developer reviews and merges the Pull Request.
+
+A feature branch is scoped to one task from `.ai/tasks/`. Unrelated work gets its
+own branch.
+
+Agents must not switch, create, merge, or delete branches without explicit
+instruction, except for the feature branch required by an authorized implementation
+task.
 
 ---
 
