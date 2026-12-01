@@ -9,12 +9,12 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-IMPLEMENTING — Phase 1 (Version tag in Settings). Committed phases will be listed
-below as they land.
+COMPLETED — Phase 2 (Chrome cleanup: gear, AI CTA, AI badge).
 
 ## Completed phases
 
 - Phase 1 — Version tag in Settings (XS): DONE
+- Phase 2 — Chrome cleanup (XS): DONE
 
 
 ## Decisions (confirmed with user, 2026-11-27)

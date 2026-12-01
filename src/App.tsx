@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, Filter, Sparkles, BookOpen, Refrigerator, Wrench } from 'lucide-react';
+import { Plus, Search, Filter, BookOpen, Refrigerator, Wrench } from 'lucide-react';
 import { Ingredient, Equipment, Recipe, DeductionItem, ChatMessage, UserSettings } from './types';
 import { storageService } from './services/storage';
 import { ImportedData } from './services/export';
@@ -327,7 +327,6 @@ export function App() {
       <Header
         ingredientCount={ingredients.filter((i) => i.quantity > 0).length}
         equipmentCount={equipment.filter((e) => e.isAvailable).length}
-        onOpenSettings={() => setActiveTab('settings')}
       />
 
       {/* Floating Undo Toast */}
@@ -491,12 +490,6 @@ export function App() {
                   className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" /> Create
-                </button>
-                <button
-                  onClick={() => setActiveTab('ai')}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-600/20 active:scale-95"
-                >
-                  <Sparkles className="w-3.5 h-3.5" /> Ask AI Chef
                 </button>
               </div>
             </div>

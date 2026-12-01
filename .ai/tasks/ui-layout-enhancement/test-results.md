@@ -1,28 +1,24 @@
-# Test Results: UI Layout Enhancement — Phase 1 (Version tag)
+# Test Results: UI Layout Enhancement — Phase 2 (Chrome cleanup)
 
 ## Build
 
 - `npm run build` — PASS
-- `npm run preview` — PASS (server starts on :4173, killed by timeout as expected)
-
-## Type Check
-
 - `npx tsc --noEmit` — PASS
 
 ## Acceptance
 
-- `__APP_VERSION__` baked into bundle from `package.json` (`0.2.0` confirmed in dist)
-- `__BUILD_TIME__` baked into bundle as an ISO timestamp at config evaluation
-- Version string not hardcoded; `package.json` not read at runtime
-- Dev mode renders "Development build" (`import.meta.env.DEV`)
+- Settings reachable only from the bottom nav (`onOpenSettings` removed from Header)
+- AI Chef reachable only from the bottom nav ("Ask AI Chef" button removed from Recipes tab)
+- No "AI" badge next to the Kukito! title
+- Chat's "Connect Gemini Key" button still opens Settings (`onOpenSettings` prop kept in `ChatInterface.tsx`)
+- Header no longer has `onOpenSettings` prop, settings gear button, or `Sparkles` import
+- `Sparkles` removed from `App.tsx` imports (was only used by the removed button)
 
 ## Files Changed
 
-- `vite.config.ts` — `define` `__APP_VERSION__` + `__BUILD_TIME__` from `package.json`
-- `src/env.d.ts` — declare both globals
-- `src/components/settings/AboutSection.tsx` — muted footer with `<time dateTime>`
-- `src/components/settings/SettingsView.tsx` — render `AboutSection` last (below Danger Zone)
-- `.ai/tasks/ui-layout-enhancement/task.md` — mark Phase 1 complete
+- `src/components/common/Header.tsx` — removed settings gear button, `onOpenSettings` prop, "AI" badge span, unused `Sparkles`/`SettingsIcon` imports
+- `src/App.tsx` — removed `onOpenSettings` prop from Header, removed Ask AI Chef button, removed unused `Sparkles` import
+- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 2 complete
 
 ## Failures
 
