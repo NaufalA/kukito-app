@@ -33,7 +33,7 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
           <button
             key={cat.id}
             onClick={() => onSelectCategory(cat.id)}
-            className={`flex items-center justify-between gap-1.5 px-3 py-1.5 rounded-full border whitespace-nowrap font-medium transition-all active:scale-95 ${
+            className={`flex items-center justify-between gap-1.5 px-3 py-1.5 rounded-full border font-medium transition-all active:scale-95 ${
               isSelected
                 ? 'bg-orange-500/20 border-orange-500 text-orange-300 font-semibold'
                 : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
