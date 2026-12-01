@@ -16,6 +16,7 @@ COMPLETED — Phase 4 (Manifest orientation + viewport + input sizing).
 - Phase 1 — Version tag in Settings (XS): DONE
 - Phase 2 — Chrome cleanup (XS): DONE
 - Phase 3 — Pantry filter chips + `no-scrollbar` (XS): DONE
+  - Refined: chips use a 2-column grid (`grid-cols-2`) instead of flex-wrap; all 9 categories + counts preserved.
 - Phase 4 — Manifest orientation + viewport + input sizing (S): DONE
 
 
