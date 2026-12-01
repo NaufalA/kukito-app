@@ -9,13 +9,14 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-COMPLETED — Phase 3 (Pantry filter chips + `no-scrollbar`).
+COMPLETED — Phase 4 (Manifest orientation + viewport + input sizing).
 
 ## Completed phases
 
 - Phase 1 — Version tag in Settings (XS): DONE
 - Phase 2 — Chrome cleanup (XS): DONE
 - Phase 3 — Pantry filter chips + `no-scrollbar` (XS): DONE
+- Phase 4 — Manifest orientation + viewport + input sizing (S): DONE
 
 
 ## Decisions (confirmed with user, 2026-11-27)

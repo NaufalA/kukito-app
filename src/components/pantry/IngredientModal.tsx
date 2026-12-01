@@ -82,7 +82,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Heavy Cream, Garlic, Eggs"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
             />
           </div>
 
@@ -92,7 +92,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as IngredientCategory)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 capitalize"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 capitalize"
               >
                 <option value="produce">Produce (Veggies & Fruits)</option>
                 <option value="dairy">Dairy & Eggs</option>
@@ -110,7 +110,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               <select
                 value={location}
                 onChange={(e) => setLocation(e.target.value as StorageLocation)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 capitalize"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 capitalize"
               >
                 <option value="pantry">Pantry</option>
                 <option value="fridge">Fridge</option>
@@ -128,7 +128,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
               />
             </div>
 
@@ -140,7 +140,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 placeholder="g, ml, pcs, cups, tbsp"
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
               />
             </div>
           </div>
@@ -152,7 +152,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               step="any"
               value={lowStockThreshold}
               onChange={(e) => setLowStockThreshold(parseFloat(e.target.value) || 0)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
             />
           </div>
 

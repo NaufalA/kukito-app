@@ -78,7 +78,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             placeholder="Paste your key: AIzaSy..."
-            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 font-mono"
+            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 font-mono"
           />
           <p className="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
             Get your free API key at{' '}
@@ -100,7 +100,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <select
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
           >
             {models.map((model) => (
               <option key={model.name} value={model.name}>

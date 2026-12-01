@@ -186,7 +186,7 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
                         step="any"
                         value={item.deductAmount}
                         onChange={(e) => setDeductDirectly(idx, parseFloat(e.target.value) || 0)}
-                        className="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-center text-xs font-bold text-white focus:outline-none focus:border-orange-500"
+                        className="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-center text-base font-bold text-white focus:outline-none focus:border-orange-500"
                       />
                       <span className="text-[11px] text-slate-400">{item.unit}</span>
 

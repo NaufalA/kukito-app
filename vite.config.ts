@@ -29,7 +29,7 @@ export default defineConfig({
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         // Let the OS open shared recipe / export .json files straight in the
         // installed PWA (client side consumes them via launchQueue)
         file_handlers: [

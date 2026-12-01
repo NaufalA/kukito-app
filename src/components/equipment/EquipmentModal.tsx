@@ -47,7 +47,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Cast Iron Skillet, Food Processor"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
             />
           </div>
 
@@ -56,7 +56,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as EquipmentCategory)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 capitalize"
+              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 capitalize"
             >
               <option value="cookware">Cookware (Pans, Pots, Skillets)</option>
               <option value="appliances">Appliances (Air Fryer, Blender, Rice Cooker)</option>
@@ -96,7 +96,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
                           };
                           return newMeasurements;
                         })}
-                        className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+                        className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
                       />
                     </div>
                     <div>
@@ -114,7 +114,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
                           return newMeasurements;
                         })}
                         placeholder="g, ml, pcs, cups, tbsp"
-                        className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500"
+                        className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500"
                       />
                     </div>
                     <button
