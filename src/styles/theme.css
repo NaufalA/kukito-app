@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* Class-based dark mode driven by the resolved theme on <html data-theme>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * `inline` is required: values reference runtime variables, so Tailwind must not
+ * bake them in at build time. Otherwise switching themes at runtime cannot work.
+ */
+@theme inline {
+  --color-background: var(--k-background);
+  --color-surface: var(--k-surface);
+  --color-surface-raised: var(--k-surface-raised);
+  --color-surface-sunken: var(--k-surface-sunken);
+  --color-border: var(--k-border);
+  --color-border-strong: var(--k-border-strong);
+  --color-input: var(--k-input);
+  --color-foreground: var(--k-foreground);
+  --color-muted-foreground: var(--k-muted-foreground);
+  --color-subtle-foreground: var(--k-subtle-foreground);
+  --color-primary: var(--k-primary);
+  --color-primary-hover: var(--k-primary-hover);
+  --color-primary-foreground: var(--k-primary-foreground);
+  --color-primary-text: var(--k-primary-text);
+  --color-success: var(--k-success);
+  --color-success-foreground: var(--k-success-foreground);
+  --color-warning: var(--k-warning);
+  --k-warning-foreground: var(--k-warning-foreground);
+  --color-danger: var(--k-danger);
+  --color-danger-foreground: var(--k-danger-foreground);
+  --color-info: var(--k-info);
+  --color-info-foreground: var(--k-info-foreground);
+  --color-ring: var(--k-ring);
+}
+
+/*
+ * Temporary parity state: `:root` holds the current dark palette values so that
+ * switching to `data-theme` produces zero visual change. Phase 10 will add the
+ * light palette under `:root` and move dark values under `[data-theme="dark"]`.
+ */
+:root {
+  color-scheme: dark;
+  --k-background: #0b0f19;
+  --k-surface: #0f172a;
+  --k-surface-raised: #1e293b;
+  --k-surface-sunken: #020617;
+  --k-border: #1e293b;
+  --k-border-strong: #334155;
+  --k-input: #020617;
+  --k-foreground: #f1f5f9;
+  --k-muted-foreground: #94a3b8;
+  --k-subtle-foreground: #64748b;
+  --k-primary: #ea580c;
+  --k-primary-hover: #f97316;
+  --k-primary-foreground: #ffffff;
+  --k-primary-text: #fb923c;
+  --k-success: #10b981;
+  --k-success-foreground: #022c22;
+  --k-warning: #f59e0b;
+  --k-warning-foreground: #ffffff;
+  --k-danger: #ef4444;
+  --k-danger-foreground: #ffffff;
+  --k-info: #3b82f6;
+  --k-info-foreground: #ffffff;
+  --k-ring: #ea580c;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --k-background: #0b0f19;
+  --k-surface: #0f172a;
+  --k-surface-raised: #1e293b;
+  --k-surface-sunken: #020617;
+  --k-border: #1e293b;
+  --k-border-strong: #334155;
+  --k-input: #020617;
+  --k-foreground: #f1f5f9;
+  --k-muted-foreground: #94a3b8;
+  --k-subtle-foreground: #64748b;
+  --k-primary: #ea580c;
+  --k-primary-hover: #f97316;
+  --k-primary-foreground: #ffffff;
+  --k-primary-text: #fb923c;
+  --k-success: #10b981;
+  --k-success-foreground: #022c22;
+  --k-warning: #f59e0b;
+  --k-warning-foreground: #ffffff;
+  --k-danger: #ef4444;
+  --k-danger-foreground: #ffffff;
+  --k-info: #3b82f6;
+  --k-info-foreground: #ffffff;
+  --k-ring: #ea580c;
+}

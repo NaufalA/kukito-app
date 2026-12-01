@@ -1,16 +1,20 @@
-# Test Results: UI Layout Enhancement — Phase 5 refinement (AI chat composer)
+# Test Results: UI Layout Enhancement — Phase 6 (Theme foundation)
 
 ## Build Validation
 
 - `npm run build` — PASS
 - `npx tsc --noEmit` — PASS
+- `git diff --check` — PASS
 
 ## Browser Validation (Playwright + system Chromium 158)
 
 **Browser:** `/usr/bin/chromium-browser` (snap, headless)
 **Dev server:** `npm run dev` on http://localhost:5174
+**Tool:** Playwright 1.50.0 with `executablePath` pointing to system Chromium
 
-### Results: 19/19 PASS
+### Results: 20/20 PASS (unchanged from Phase 5 refinement 2)
+
+Visual output verified unchanged via Playwright — all Phase 1–5 acceptance checks still pass after the theme foundation swap:
 
 | Phase | Check | Result |
 |-------|-------|--------|
@@ -38,25 +42,25 @@
 | 5 | Chat textarea has no persistent scrollbar (overflow-y hidden) | ✅ |
 | 5 | No outer-container scrollbar | ✅ |
 
-## Phase 5 Refinement Changes
+## Phase 6 Changes
 
-- `src/components/ai/ChatInterface.tsx`:
-  - Replaced `<input type="text">` with auto-expanding `<textarea>` (rows={1}, resize-none)
-  - Textarea grows as input gets longer (scrollHeight-based resize on `onInput`)
-  - Enter submits; Shift+Enter creates a newline
-  - Font size changed from `text-base` (16px) to `text-sm` (14px) for visual consistency with rest of UI
-  - Added `pb-2` bottom padding to chat input form so it doesn't sit flush against bottom bar
-  - Textarea height resets after submit
-  - Added `textareaRef` for programmatic height control
+- `src/styles/theme.css` (new): `@custom-variant dark`, `@theme inline` token mapping (`--color-*` → `--k-*`), `:root` and `[data-theme="dark"]` holding current dark palette values (temporary parity state)
+- `src/index.css`: import theme.css; `html, body { @apply bg-background text-foreground }`; scrollbar colors moved to `--k-border-strong` / `--k-muted-foreground` tokens
+- `index.html`: removed `class="dark"` → `data-theme="dark"`; removed hardcoded `bg-[#0b0f19] text-slate-100` from body (now via tokens); kept safe-area/min-h classes
 
-## Deviation from Phase 4
+## Acceptance
 
-- Chat textarea uses `text-sm` (14px) instead of `text-base` (16px) per user feedback that it was too big visually. Pantry search input remains `text-base` per Phase 4 requirement.
+- Visual output unchanged: dark palette values (`#0b0f19`, `#0f172a`, `#ea580c`, etc.) carried over exactly; `html, body` now resolve `bg-background`/`text-foreground` → same `#0b0f19`/`#f1f5f9`
+- Semantic token utilities compile: `bg-surface`, `text-foreground`, `border-border`, `bg-primary`, `text-primary-text`, `text-muted-foreground`, `border-border-strong` all present in built CSS
+- No component migrated yet: palette literals (`slate-*`, `orange-*`, etc.) remain in all components (Phase 7–9 will migrate them)
+- `--k-*` CSS variables emitted in built CSS under `:root` / `[data-theme="dark"]`
 
 ## Files Changed
 
-- `src/components/ai/ChatInterface.tsx` — chat input textarea with auto-grow, text-sm, bottom padding, **and `overflow-y-hidden` to remove persistent scrollbar**
-- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 5 refinement complete, documented Phase 4 deviation
+- `src/styles/theme.css` — new file
+- `src/index.css` — import theme.css, base colors, tokenized scrollbars
+- `index.html` — data-theme="dark", removed hardcoded body colors
+- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 6 complete
 - `.ai/tasks/ui-layout-enhancement/test-results.md` — updated results
 
 ## Failures

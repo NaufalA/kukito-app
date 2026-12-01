@@ -11,6 +11,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 COMPLETED — Phase 5 refinement (AI chat composer: smaller input text, bottom padding, auto-expanding textarea).
 COMPLETED — Phase 5 refinement 2 (AI chat composer: remove persistent scrollbar from textarea via overflow-y-hidden).
+COMPLETED — Phase 6 (Theme foundation).
 
 ## Completed phases
 

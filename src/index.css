@@ -1,4 +1,11 @@
-@import "tailwindcss";
+@import "./styles/theme.css";
+
+@layer base {
+  html,
+  body {
+    @apply bg-background text-foreground;
+  }
+}
 
 /* Custom scrollbars for clean mobile feel */
 ::-webkit-scrollbar {
@@ -9,11 +16,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: var(--k-border-strong);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: var(--k-muted-foreground);
 }
 
 /* Safe area insets for notched mobile devices */
