@@ -10,6 +10,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 ## Status
 
 COMPLETED — Phase 5 (App shell + chat composer fix).
+COMPLETED — Phase 5 refinement (AI chat composer: smaller input text, bottom padding, auto-expanding textarea).
 
 ## Completed phases
 
@@ -20,6 +21,9 @@ COMPLETED — Phase 5 (App shell + chat composer fix).
   - Refined: chip content uses justify-between so icon+label sit left and count sits right.
   - Refined: removed `whitespace-nowrap` so labels wrap instead of overflowing at 320px (verified via Playwright).
 - Phase 4 — Manifest orientation + viewport + input sizing (S): DONE
+  - Deviation: chat textarea uses `text-sm` (14px) for visual consistency with
+    rest of UI instead of `text-base` (16px). Pantry search input remains
+    `text-base` per Phase 4 requirement. This is a deliberate visual tradeoff.
 - Phase 5 — App shell + chat composer fix (S): DONE
 ## Decisions (confirmed with user, 2026-11-27)
 

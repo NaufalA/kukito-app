@@ -35,6 +35,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -163,16 +164,38 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         onSubmit={(e) => {
           e.preventDefault();
           handleSend(input);
+          // Reset textarea height after submitting
+          if (textareaRef.current) {
+            textareaRef.current.style.height = 'auto';
+            textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+          }
         }}
-        className="shrink-0 flex items-center gap-2 pt-2 border-t border-slate-800"
+        className="shrink-0 flex items-center gap-2 pt-2 pb-2 border-t border-slate-800"
       >
-        <input
-          type="text"
+        <textarea
+          ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onInput={(e) => {
+            const textarea = e.target as HTMLTextAreaElement;
+            textarea.style.height = 'auto';
+            textarea.style.height = `${textarea.scrollHeight}px`;
+          }}
+          onKeyDown={(e) => {
+            // Enter submits; Shift+Enter creates a newline
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              handleSend(input);
+              if (textareaRef.current) {
+                textareaRef.current.style.height = 'auto';
+                textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+              }
+            }
+          }}
           placeholder="Ask Chef Kukito (e.g., 'What can I make with chicken & rice?')"
           disabled={isLoading}
-          className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-500"
+          rows={1}
+          className="flex-1 min-h-[10px] bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-500 resize-none"
         />
         <button
           type="submit"

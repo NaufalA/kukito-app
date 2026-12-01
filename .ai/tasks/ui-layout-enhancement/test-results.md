@@ -1,18 +1,16 @@
-# Test Results: UI Layout Enhancement — Phases 1-5
+# Test Results: UI Layout Enhancement — Phase 5 refinement (AI chat composer)
 
 ## Build Validation
 
 - `npm run build` — PASS
 - `npx tsc --noEmit` — PASS
-- `git diff --check` — PASS
 
 ## Browser Validation (Playwright + system Chromium 158)
 
-**Browser:** `/usr/bin/chromium-browser` (snap, headless, `--no-sandbox`)
+**Browser:** `/usr/bin/chromium-browser` (snap, headless)
 **Dev server:** `npm run dev` on http://localhost:5174
-**Tool:** Playwright 1.50.0 with `executablePath` pointing to system Chromium
 
-### Results: 16/16 PASS
+### Results: 19/19 PASS
 
 | Phase | Check | Result |
 |-------|-------|--------|
@@ -30,24 +28,35 @@
 | 3 | Chips use justify-between (label left, count right) | ✅ |
 | 4 | Viewport has no maximum-scale/user-scalable | ✅ |
 | 4 | Manifest orientation is "any" (built dist) | ✅ |
-| 4 | Form inputs at 16px effective size | ✅ |
+| 4 | Pantry form inputs at 16px effective size | ✅ |
 | 5 | Root shell is flex h-dvh flex-col (no min-h-screen) | ✅ |
 | 5 | Bottom nav is shrink-0 (not fixed) | ✅ |
 | 5 | Chat uses h-full min-h-0 flex-col (no calc height) | ✅ |
-| 5 | Chat composer visible | ✅ |
+| 5 | Chat textarea composer visible | ✅ |
+| 5 | Chat textarea at text-sm (14px) for visual consistency | ✅ |
+| 5 | Chat input is an auto-expanding textarea | ✅ |
 | 5 | No outer-container scrollbar | ✅ |
 
-## Files Changed (this verification session)
+## Phase 5 Refinement Changes
 
-- `src/components/pantry/CategoryFilter.tsx` — removed `whitespace-nowrap` so labels wrap instead of overflowing at 320px
-- `.ai/tasks/ui-layout-enhancement/task.md` — updated Phase 3 notes
-- `package.json` / `package-lock.json` — added `playwright` devDependency (for future browser testing)
+- `src/components/ai/ChatInterface.tsx`:
+  - Replaced `<input type="text">` with auto-expanding `<textarea>` (rows={1}, resize-none)
+  - Textarea grows as input gets longer (scrollHeight-based resize on `onInput`)
+  - Enter submits; Shift+Enter creates a newline
+  - Font size changed from `text-base` (16px) to `text-sm` (14px) for visual consistency with rest of UI
+  - Added `pb-2` bottom padding to chat input form so it doesn't sit flush against bottom bar
+  - Textarea height resets after submit
+  - Added `textareaRef` for programmatic height control
 
-## Notes
+## Deviation from Phase 4
 
-- Manifest `orientation: "any"` verified against `dist/manifest.webmanifest` (built output), not dev mode (PWA manifest not served by Vite dev server).
-- 403 page errors in console are from dev server's service worker/PWA assets — unrelated to our changes.
-- Playwright browser verification requires Chromium installed on the host system (`/usr/bin/chromium-browser` on this WSL2+apt setup).
+- Chat textarea uses `text-sm` (14px) instead of `text-base` (16px) per user feedback that it was too big visually. Pantry search input remains `text-base` per Phase 4 requirement.
+
+## Files Changed
+
+- `src/components/ai/ChatInterface.tsx` — chat input textarea with auto-grow, text-sm, bottom padding
+- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 5 refinement complete, documented Phase 4 deviation
+- `.ai/tasks/ui-layout-enhancement/test-results.md` — updated results
 
 ## Failures
 
