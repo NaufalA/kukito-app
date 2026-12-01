@@ -4,6 +4,7 @@ import { GeminiModel, UserSettings } from '../../types';
 import { listGeminiModels } from '../../services/gemini';
 import { ImportedData } from '../../services/export';
 import { ExportImportSection } from './ExportImportSection';
+import { AboutSection } from './AboutSection';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -157,6 +158,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <Trash2 className="w-3.5 h-3.5" /> Clear All Data
         </button>
       </div>
+
+      {/* Version tag */}
+      <AboutSection />
     </div>
   );
 };

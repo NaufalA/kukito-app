@@ -9,10 +9,13 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-REPLANNED (2026-11-30). The all-at-once implementation was abandoned after two
-exhausted usage limits; uncommitted work is preserved in `stash@{0}` and the
-`feature/ui-layout-enhancement` branch no longer exists. Execution is now split into
-19 independently shippable phases ordered **XS → M** (see `phases.md`).
+IMPLEMENTING — Phase 1 (Version tag in Settings). Committed phases will be listed
+below as they land.
+
+## Completed phases
+
+- Phase 1 — Version tag in Settings (XS): DONE
+
 
 ## Decisions (confirmed with user, 2026-11-27)
 
