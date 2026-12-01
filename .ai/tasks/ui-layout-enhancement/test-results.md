@@ -35,6 +35,7 @@
 | 5 | Chat textarea composer visible | ✅ |
 | 5 | Chat textarea at text-sm (14px) for visual consistency | ✅ |
 | 5 | Chat input is an auto-expanding textarea | ✅ |
+| 5 | Chat textarea has no persistent scrollbar (overflow-y hidden) | ✅ |
 | 5 | No outer-container scrollbar | ✅ |
 
 ## Phase 5 Refinement Changes
@@ -54,7 +55,7 @@
 
 ## Files Changed
 
-- `src/components/ai/ChatInterface.tsx` — chat input textarea with auto-grow, text-sm, bottom padding
+- `src/components/ai/ChatInterface.tsx` — chat input textarea with auto-grow, text-sm, bottom padding, **and `overflow-y-hidden` to remove persistent scrollbar**
 - `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 5 refinement complete, documented Phase 4 deviation
 - `.ai/tasks/ui-layout-enhancement/test-results.md` — updated results
 
