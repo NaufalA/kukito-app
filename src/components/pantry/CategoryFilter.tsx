@@ -21,10 +21,11 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
     { id: 'spices', label: 'Spices & Herbs', icon: '🧂' },
     { id: 'condiments', label: 'Sauces & Oils', icon: '🫒' },
     { id: 'frozen', label: 'Frozen', icon: '🧊' },
+    { id: 'other', label: 'Other', icon: '📦' },
   ];
 
   return (
-    <div className="flex gap-2 overflow-x-auto py-1 no-scrollbar text-xs">
+    <div className="flex flex-wrap gap-2 py-1 text-xs">
       {categories.map((cat) => {
         const isSelected = selectedCategory === cat.id;
         const count = categoryCounts[cat.id] ?? 0;

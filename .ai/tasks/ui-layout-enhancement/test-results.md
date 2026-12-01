@@ -1,4 +1,4 @@
-# Test Results: UI Layout Enhancement — Phase 2 (Chrome cleanup)
+# Test Results: UI Layout Enhancement — Phase 3 (Pantry filter chips + `no-scrollbar`)
 
 ## Build
 
@@ -7,18 +7,16 @@
 
 ## Acceptance
 
-- Settings reachable only from the bottom nav (`onOpenSettings` removed from Header)
-- AI Chef reachable only from the bottom nav ("Ask AI Chef" button removed from Recipes tab)
-- No "AI" badge next to the Kukito! title
-- Chat's "Connect Gemini Key" button still opens Settings (`onOpenSettings` prop kept in `ChatInterface.tsx`)
-- Header no longer has `onOpenSettings` prop, settings gear button, or `Sparkles` import
-- `Sparkles` removed from `App.tsx` imports (was only used by the removed button)
+- Category filter now uses `flex flex-wrap` (no `overflow-x-auto` / `no-scrollbar`), so chips wrap into rows with no horizontal scrollbar at 320px and 430px
+- All nine categories are reachable, including the previously missing `other`
+- QuickPrompts still uses `overflow-x-auto no-scrollbar` for horizontal scrolling by design
+- `@utility no-scrollbar` defined in `index.css` and generated in the built CSS
 
 ## Files Changed
 
-- `src/components/common/Header.tsx` — removed settings gear button, `onOpenSettings` prop, "AI" badge span, unused `Sparkles`/`SettingsIcon` imports
-- `src/App.tsx` — removed `onOpenSettings` prop from Header, removed Ask AI Chef button, removed unused `Sparkles` import
-- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 2 complete
+- `src/components/pantry/CategoryFilter.tsx` — `flex flex-wrap gap-2` instead of `overflow-x-auto`; added missing `other` category
+- `src/index.css` — added `@utility no-scrollbar` (Tailwind v4)
+- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 3 complete
 
 ## Failures
 

@@ -9,12 +9,13 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-COMPLETED — Phase 2 (Chrome cleanup: gear, AI CTA, AI badge).
+COMPLETED — Phase 3 (Pantry filter chips + `no-scrollbar`).
 
 ## Completed phases
 
 - Phase 1 — Version tag in Settings (XS): DONE
 - Phase 2 — Chrome cleanup (XS): DONE
+- Phase 3 — Pantry filter chips + `no-scrollbar` (XS): DONE
 
 
 ## Decisions (confirmed with user, 2026-11-27)
