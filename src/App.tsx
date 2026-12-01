@@ -322,7 +322,7 @@ export function App() {
   }, {} as Record<string, number>);
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 pb-20">
+    <div className="flex h-dvh flex-col bg-[#0b0f19] text-slate-100">
       {/* App Header */}
       <Header
         ingredientCount={ingredients.filter((i) => i.quantity > 0).length}
@@ -339,7 +339,7 @@ export function App() {
       )}
 
       {/* Main Container */}
-      <main className="max-w-md mx-auto px-4 pt-4">
+      <main className="flex-1 min-h-0 overflow-y-auto max-w-md mx-auto px-4 pt-4">
         {/* TAB 1: PANTRY */}
         {activeTab === 'pantry' && (
           <div className="space-y-3.5">

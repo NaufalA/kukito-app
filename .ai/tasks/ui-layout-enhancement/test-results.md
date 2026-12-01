@@ -1,4 +1,4 @@
-# Test Results: UI Layout Enhancement — Phase 4 (Manifest orientation + viewport + input sizing)
+# Test Results: UI Layout Enhancement — Phase 5 (App shell + chat composer fix)
 
 ## Build
 
@@ -7,25 +7,21 @@
 
 ## Acceptance
 
-- `vite.config.ts`: manifest `orientation` changed from `'portrait'` to `'any'`
-- `index.html`: viewport now `width=device-width, initial-scale=1.0, viewport-fit=cover` (no `maximum-scale` / `user-scalable=no`)
-- Every `<input>`, `<select>`, `<textarea>` across form-bearing components now uses `text-base` (effective 16px) instead of `text-xs`/text-sm` to prevent iOS focus-zoom
-- Density preserved via padding (unchanged), not smaller text
-- No layout regressions expected; verified via tsc + build
+- Root: `flex h-dvh flex-col` (no `min-h-screen` / `pb-20`); no outer-container scrollbar
+- `main`: `flex-1 min-h-0 overflow-y-auto` — single scroll region for tab content
+- BottomNav: `shrink-0` (no longer `fixed bottom-0 left-0 right-0`); keeps `safe-pb`; clears the safe area
+- ChatInterface: `flex h-full min-h-0 flex-col`; toolbar/composer/quick-prompt `shrink-0`; message list `flex-1 min-h-0 overflow-y-auto`; `h-[calc(100vh-140px)]` removed
+- Composer stays visible at the bottom of the chat; chat scrolls independently inside the message list (no nested double scrollbars)
+- Toast offset: `top-[calc(env(safe-area-inset-top,0px)+4.5rem)]`
 
 ## Files Changed
 
-- `vite.config.ts` — manifest orientation: 'portrait' → 'any'
-- `index.html` — viewport without maximum-scale/user-scalable
-- `src/App.tsx` — pantry search input text-xs → text-base
-- `src/components/recipes/DeductionModal.tsx` — deduct amount input text-xs → text-base
-- `src/components/recipes/RecipeModal.tsx` — all form controls text-xs/text-sm → text-base
-- `src/components/ai/ChatInterface.tsx` — chat input text-xs → text-base
-- `src/components/settings/SettingsView.tsx` — API key input + model select text-xs → text-base
-- `src/components/pantry/IngredientModal.tsx` — all form controls text-xs → text-base
-- `src/components/onboarding/OnboardingModal.tsx` — API key input text-xs → text-base
-- `src/components/equipment/EquipmentModal.tsx` — all form controls text-xs → text-base
-- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 4 complete
+- `src/App.tsx` — root shell + main scroll region
+- `src/components/common/BottomNav.tsx` — fixed → shrink-0
+- `src/components/common/Toast.tsx` — safe-area-top offset
+- `src/components/ai/ChatInterface.tsx` — flex layout, removed calc height
+- `src/components/pantry/CategoryFilter.tsx` — (committed separately in prior commit)
+- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phase 5 complete
 
 ## Failures
 

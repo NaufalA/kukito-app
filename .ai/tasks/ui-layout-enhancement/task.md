@@ -9,7 +9,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-COMPLETED — Phase 4 (Manifest orientation + viewport + input sizing).
+COMPLETED — Phase 5 (App shell + chat composer fix).
 
 ## Completed phases
 
@@ -17,9 +17,9 @@ COMPLETED — Phase 4 (Manifest orientation + viewport + input sizing).
 - Phase 2 — Chrome cleanup (XS): DONE
 - Phase 3 — Pantry filter chips + `no-scrollbar` (XS): DONE
   - Refined: chips use a 2-column grid (`grid-cols-2`) instead of flex-wrap; all 9 categories + counts preserved.
+  - Refined: chip content uses justify-between so icon+label sit left and count sits right.
 - Phase 4 — Manifest orientation + viewport + input sizing (S): DONE
-
-
+- Phase 5 — App shell + chat composer fix (S): DONE
 ## Decisions (confirmed with user, 2026-11-27)
 
 - **Wide viewport:** keep the bottom bar; screens are **pinnable/dockable** panes.

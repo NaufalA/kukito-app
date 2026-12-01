@@ -83,9 +83,9 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-140px)]">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Top Bar inside Chat */}
-      <div className="flex items-center justify-between px-1 py-1.5 mb-2">
+      <div className="shrink-0 flex items-center justify-between px-1 py-1.5 mb-2">
         <div className="flex items-center gap-2">
           {!apiKey && (
             <button
@@ -107,7 +107,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
       </div>
 
       {/* Messages Stream */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto space-y-3.5 pr-1 pb-2">
+      <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto space-y-3.5 pr-1 pb-2">
         {chatMessages.map((msg) => {
           const isUser = msg.sender === 'user';
           const isSaved = msg.generatedRecipe
@@ -154,7 +154,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
       </div>
 
       {/* Quick Prompts */}
-      <div className="py-2">
+      <div className="shrink-0 py-2">
         <QuickPrompts onSelectPrompt={handleSend} disabled={isLoading} />
       </div>
 
@@ -164,7 +164,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
           e.preventDefault();
           handleSend(input);
         }}
-        className="flex items-center gap-2 pt-2 border-t border-slate-800"
+        className="shrink-0 flex items-center gap-2 pt-2 border-t border-slate-800"
       >
         <input
           type="text"
