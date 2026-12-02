@@ -50,7 +50,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClos
         <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">Step {step} of 3</span>
-            <h2 className="text-lg font-bold text-primary-foreground flex items-center gap-1.5">
+            <h2 className="text-lg font-bold text-foreground flex items-center gap-1.5">
               {step === 1 && 'Pantry Essentials'}
               {step === 2 && 'Kitchen Tools & Gear'}
               {step === 3 && 'AI Chef Setup'}
@@ -93,7 +93,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClos
                     onClick={() => toggleStaple(idx)}
                     className={`p-2.5 rounded-xl text-left border flex items-center justify-between transition-all ${
                       isSelected
-                        ? 'bg-primary/10 border border-primary/50 text-primary-foreground'
+                        ? 'bg-primary/10 border border-primary/50 text-foreground'
                         : 'bg-surface-raised/60 border border-border-strong/60 text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -131,7 +131,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClos
                     onClick={() => toggleEquip(idx)}
                     className={`w-full p-3 rounded-xl text-left border flex items-center justify-between transition-all ${
                       isSelected
-                        ? 'bg-primary/10 border border-primary/50 text-primary-foreground'
+                        ? 'bg-primary/10 border border-primary/50 text-foreground'
                         : 'bg-surface-raised/60 border border-border-strong/60 text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -174,7 +174,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ isOpen, onClos
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   placeholder="AIzaSy..."
-                  className="w-full bg-input border border-border rounded-xl px-3.5 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                  className="w-full bg-input border border-border rounded-xl px-3.5 py-2.5 text-base text-foreground focus:outline-none focus:border-primary"
                 />
               </div>
               <p className="text-[11px] text-muted-foreground mt-1.5">

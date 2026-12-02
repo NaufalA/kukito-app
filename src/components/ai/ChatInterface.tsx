@@ -195,7 +195,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
           placeholder="Ask Chef Kukito (e.g., 'What can I make with chicken & rice?')"
           disabled={isLoading}
           rows={1}
-          className="flex-1 min-h-[10px] bg-input border border-border rounded-xl px-3.5 py-2 text-sm text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none overflow-y-hidden"
+          className="flex-1 min-h-[10px] bg-input border border-border rounded-xl px-3.5 py-2 text-sm text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none overflow-y-hidden"
         />
         <button
           type="submit"

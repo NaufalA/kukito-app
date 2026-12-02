@@ -32,7 +32,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
     <div className="fixed inset-0 z-50 bg-surface-sunken/80 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-          <h2 className="text-base font-bold text-primary-foreground">Add Kitchen Tool or Appliance</h2>
+          <h2 className="text-base font-bold text-foreground">Add Kitchen Tool or Appliance</h2>
           <button onClick={onClose} className="p-1 text-muted-foreground hover:text-foreground">
             <X className="w-4 h-4" />
           </button>
@@ -47,7 +47,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Cast Iron Skillet, Food Processor"
-              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -56,7 +56,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as EquipmentCategory)}
-              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary capitalize"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary capitalize"
             >
               <option value="cookware">Cookware (Pans, Pots, Skillets)</option>
               <option value="appliances">Appliances (Air Fryer, Blender, Rice Cooker)</option>
@@ -96,7 +96,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
                           };
                           return newMeasurements;
                         })}
-                        className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                        className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
                       />
                     </div>
                     <div>
@@ -114,7 +114,7 @@ export const EquipmentModal: React.FC<EquipmentModalProps> = ({ isOpen, onClose,
                           return newMeasurements;
                         })}
                         placeholder="g, ml, pcs, cups, tbsp"
-                        className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                        className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
                       />
                     </div>
                     <button

@@ -32,6 +32,7 @@ export const CookingGuideModal: React.FC<CookingGuideModalProps> = ({
         recipe={recipe}
         layout={layout}
         onChangeLayout={onChangeLayout}
+        onClose={onClose}
         onFinishCooking={() => {
           onClose();
           onFinishCooking();

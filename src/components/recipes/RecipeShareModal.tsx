@@ -36,7 +36,7 @@ export const RecipeShareModal: React.FC<RecipeShareModalProps> = ({
             <span className="text-[10px] font-bold uppercase tracking-wider text-primary-text bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 inline-flex items-center gap-1">
               <Share2 className="w-3 h-3" /> Recipe Shared
             </span>
-            <h2 className="text-base font-bold text-primary-foreground mt-1.5">
+            <h2 className="text-base font-bold text-foreground mt-1.5">
               {recipe.title.trim() || 'Untitled Recipe'}
             </h2>
             {sharedAt && (
@@ -62,7 +62,7 @@ export const RecipeShareModal: React.FC<RecipeShareModalProps> = ({
                 key={item.label}
                 className="bg-surface-sunken/60 p-2 rounded-xl border border-border/60 text-center"
               >
-                <p className="text-xs font-bold text-primary-foreground">{item.count}</p>
+                <p className="text-xs font-bold text-foreground">{item.count}</p>
                 <span className="text-[10px] text-muted-foreground uppercase font-semibold">
                   {item.label}
                 </span>

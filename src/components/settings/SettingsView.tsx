@@ -61,7 +61,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <div className="space-y-5 pb-8">
       <div className="border-b border-border pb-3">
-        <h2 className="text-base font-bold text-primary-foreground">App Settings & AI Configuration</h2>
+        <h2 className="text-base font-bold text-foreground">App Settings & AI Configuration</h2>
         <p className="text-xs text-muted-foreground">Configure your Google Gemini connection and kitchen preferences.</p>
       </div>
 
@@ -80,7 +80,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
             placeholder="Paste your key: AIzaSy..."
-            className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary font-mono"
+            className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary font-mono"
           />
           <p className="text-[11px] text-muted-foreground mt-1.5 flex items-center gap-1">
             Get your free API key at{' '}
@@ -102,7 +102,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <select
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+            className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
           >
             {models.map((model) => (
               <option key={model.name} value={model.name}>
@@ -134,7 +134,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Cooking Guide layout */}
       <div className="bg-surface border border-border rounded-2xl p-4 space-y-3">
-        <h3 className="text-xs font-bold text-primary-foreground uppercase tracking-wider">
+        <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
           Cooking Guide
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -175,7 +175,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Setup Wizard */}
       <div className="bg-surface border border-border rounded-2xl p-4 space-y-2">
-        <h3 className="text-xs font-bold text-primary-foreground uppercase tracking-wider">Kitchen Setup</h3>
+        <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Kitchen Setup</h3>
         <p className="text-xs text-muted-foreground">
           Want to re-run the 30-second kitchen onboarding wizard to quickly select your staple ingredients and gear?
         </p>

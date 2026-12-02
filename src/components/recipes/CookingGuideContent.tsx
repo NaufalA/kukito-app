@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Check, Play, Pause, RotateCcw, Clock, Sparkles } from 'lucide-react';
+import { X, Play, Pause, RotateCcw, Clock, Sparkles } from 'lucide-react';
 import { Recipe, CookingGuideLayout } from '../../types';
 import { ListSteps } from './ListSteps';
 import { PagedSteps } from './PagedSteps';
@@ -9,18 +9,20 @@ interface CookingGuideContentProps {
   recipe: Recipe;
   layout: CookingGuideLayout;
   onChangeLayout: (layout: CookingGuideLayout) => void;
+  onClose?: () => void;
   onFinishCooking: () => void;
 }
 
 /**
  * Single state owner for the cooking guide. `completedSteps`, `currentStep`,
  * and the timer live here so they survive layout switches. `layout` selects
- * the renderer (ListSteps now, PagedSteps in 12a).
+ * the renderer (`ListSteps` or `PagedSteps`).
  */
 export const CookingGuideContent: React.FC<CookingGuideContentProps> = ({
   recipe,
   layout,
   onChangeLayout,
+  onClose,
   onFinishCooking,
 }) => {
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
@@ -65,16 +67,29 @@ export const CookingGuideContent: React.FC<CookingGuideContentProps> = ({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {/* Top bar */}
-      <div className="shrink-0 flex items-center justify-between border-b border-border pb-3 mb-4">
-        <div>
+      <div className="shrink-0 flex items-center justify-between gap-2 border-b border-border pb-3 mb-4">
+        <div className="min-w-0">
           <span className="text-[10px] font-bold uppercase tracking-wider text-primary-text">
             Cooking Guide Mode
           </span>
-          <h2 className="text-base font-bold text-foreground truncate max-w-[260px]">
+          <h2 className="text-base font-bold text-foreground truncate">
             {recipe.title}
           </h2>
         </div>
-        <CookingGuideLayoutMenu layout={layout} onChange={onChangeLayout} />
+        <div className="shrink-0 flex items-center gap-1.5">
+          <CookingGuideLayoutMenu layout={layout} onChange={onChangeLayout} />
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close cooking guide"
+              title="Close"
+              className="p-1.5 bg-surface-raised text-muted-foreground rounded-xl hover:text-foreground transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Floating Interactive Timer Widget */}
@@ -85,7 +100,7 @@ export const CookingGuideContent: React.FC<CookingGuideContentProps> = ({
           </div>
           <div>
             <p className="text-[10px] font-semibold text-muted-foreground uppercase">Kitchen Timer</p>
-            <p className="text-xl font-bold font-mono text-primary-foreground tracking-wider">
+            <p className="text-xl font-bold font-mono text-foreground tracking-wider">
               {formatTime(timerSeconds)}
             </p>
           </div>

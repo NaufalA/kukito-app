@@ -207,7 +207,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
       <div className="shrink-0 sticky top-0 z-10 flex items-center justify-between border-b border-border pb-3 bg-surface">
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-primary-text" />
-          <h2 className="text-base font-bold text-primary-foreground">
+          <h2 className="text-base font-bold text-foreground">
             {isEditing ? 'Update Recipe' : 'Create New Recipe'}
           </h2>
         </div>
@@ -229,7 +229,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Garlic Butter Chicken"
-              className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
             />
           </div>
 
@@ -241,7 +241,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Brief description of the recipe..."
               rows={4}
-              className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
             />
           </div>
 
@@ -254,7 +254,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                 value={cuisine}
                 onChange={(e) => setCuisine(e.target.value)}
                 placeholder="e.g., Italian"
-                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
               />
             </div>
             <div>
@@ -262,7 +262,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as 'Easy' | 'Medium' | 'Hard')}
-                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-foreground focus:outline-none focus:border-primary"
               >
                 <option value="Easy">Easy</option>
                 <option value="Medium">Medium</option>
@@ -279,7 +279,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                 type="number"
                 value={prepTimeMinutes}
                 onChange={(e) => setPrepTimeMinutes(Number(e.target.value))}
-                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-foreground focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -288,7 +288,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                 type="number"
                 value={cookTimeMinutes}
                 onChange={(e) => setCookTimeMinutes(Number(e.target.value))}
-                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-foreground focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -297,7 +297,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                 type="number"
                 value={servings}
                 onChange={(e) => setServings(Number(e.target.value))}
-                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-foreground focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -319,21 +319,21 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                     onChange={(e) => updateIngredient(idx, 'name', e.target.value)}
                     list={ingredientListId}
                     placeholder="Ingredient name"
-                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                   />
                   <input
                     type="number"
                     value={ing.amount}
                     onChange={(e) => updateIngredient(idx, 'amount', Number(e.target.value))}
                     placeholder="Amt"
-                    className="w-20 bg-input border border-border rounded-lg px-2 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                    className="w-20 bg-input border border-border rounded-lg px-2 py-2 text-base text-foreground focus:outline-none focus:border-primary"
                   />
                   <input
                     type="text"
                     value={ing.unit}
                     onChange={(e) => updateIngredient(idx, 'unit', e.target.value)}
                     placeholder="unit"
-                    className="w-20 bg-input border border-border rounded-lg px-2 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                    className="w-20 bg-input border border-border rounded-lg px-2 py-2 text-base text-foreground focus:outline-none focus:border-primary"
                   />
                   {ingredients.length > 1 && (
                     <button onClick={() => removeIngredient(idx)} className="p-2 text-subtle-foreground hover:text-danger">
@@ -369,7 +369,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                     onChange={(e) => updateEquipment(idx, e.target.value)}
                     placeholder="e.g., Chef's Knife"
                     list={equipmentListId}
-                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                   />
                   {equipment.length > 1 && (
                     <button onClick={() => removeEquipment(idx)} className="p-2 text-subtle-foreground hover:text-danger">
@@ -416,14 +416,14 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                     value={step.headline}
                     onChange={(e) => updateStep(idx, 'headline', e.target.value)}
                     placeholder="Step headline"
-                    className="w-full bg-surface-raised border border-border-strong rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+                    className="w-full bg-surface-raised border border-border-strong rounded-lg px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                   />
                   <textarea
                     value={step.description}
                     onChange={(e) => updateStep(idx, 'description', e.target.value)}
                     placeholder="Step description..."
                     rows={4}
-                    className="w-full bg-surface-raised border border-border-strong rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
+                    className="w-full bg-surface-raised border border-border-strong rounded-lg px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
                   />
                   <div>
                     <label className="text-[10px] font-semibold uppercase tracking-wider text-subtle-foreground mb-1 block">
@@ -437,7 +437,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                           onChange={(e) => updateStepIngredient(idx, ingIdx, 'name', e.target.value)}
                           list={`${idPrefix}-ingredient-options-${idx}`}
                           placeholder="Type or select..."
-                          className="flex-1 bg-surface-raised border border-border-strong rounded-lg px-2 py-1.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+                          className="flex-1 bg-surface-raised border border-border-strong rounded-lg px-2 py-1.5 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                         />
                         <datalist id={`${idPrefix}-ingredient-options-${idx}`}>
                           {ingredients
@@ -451,7 +451,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                           value={sel.measurement}
                           onChange={(e) => updateStepIngredient(idx, ingIdx, 'measurement', e.target.value)}
                           placeholder="e.g., 200g"
-                          className="w-28 bg-surface-raised border border-border-strong rounded-lg px-2 py-1.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+                          className="w-28 bg-surface-raised border border-border-strong rounded-lg px-2 py-1.5 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                         />
                         <button
                           type="button"
@@ -491,7 +491,7 @@ export const RecipeEditorContent: React.FC<RecipeEditorContentProps> = ({
                     onChange={(e) => updateTip(idx, e.target.value)}
                     placeholder="e.g., Let it rest for 5 minutes"
                     rows={2}
-                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
+                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
                   />
                   {tips.length > 1 && (
                     <button onClick={() => removeTip(idx)} className="p-2 text-subtle-foreground hover:text-danger">

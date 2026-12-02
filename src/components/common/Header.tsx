@@ -15,7 +15,7 @@ export const Header: React.FC<HeaderProps> = ({ ingredientCount, equipmentCount 
             <span className="text-xl select-none" role="img" aria-label="pinched fingers">🤌</span>
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-primary-foreground flex items-center gap-1">
+            <h1 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-1">
               Kukito!
             </h1>
             <p className="text-[11px] text-muted-foreground font-medium">

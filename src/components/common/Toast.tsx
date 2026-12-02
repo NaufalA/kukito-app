@@ -9,7 +9,7 @@ interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({ message, onUndo, onClose }) => {
   return (
-    <div className="fixed top-[calc(env(safe-area-inset-top,0px)+4.5rem)] left-4 right-4 z-50 max-w-md mx-auto flex items-center justify-between p-3.5 bg-surface text-primary-foreground rounded-xl border border-border-strong shadow-xl animate-in slide-in-from-top duration-200">
+    <div className="fixed top-[calc(env(safe-area-inset-top,0px)+4.5rem)] left-4 right-4 z-50 max-w-md mx-auto flex items-center justify-between p-3.5 bg-surface text-foreground rounded-xl border border-border-strong shadow-xl animate-in slide-in-from-top duration-200">
       <div className="flex items-center gap-2.5 text-sm">
         <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
         <span className="font-medium text-foreground">{message}</span>

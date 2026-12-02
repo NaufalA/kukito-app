@@ -65,7 +65,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
     <div className="fixed inset-0 z-50 bg-surface-sunken/80 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-          <h2 className="text-base font-bold text-primary-foreground">
+          <h2 className="text-base font-bold text-foreground">
             {ingredientToEdit ? 'Edit Ingredient' : 'Add New Ingredient'}
           </h2>
           <button onClick={onClose} className="p-1 text-muted-foreground hover:text-foreground">
@@ -82,7 +82,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Heavy Cream, Garlic, Eggs"
-              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -92,7 +92,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as IngredientCategory)}
-                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary capitalize"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary capitalize"
               >
                 <option value="produce">Produce (Veggies & Fruits)</option>
                 <option value="dairy">Dairy & Eggs</option>
@@ -110,7 +110,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               <select
                 value={location}
                 onChange={(e) => setLocation(e.target.value as StorageLocation)}
-                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary capitalize"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary capitalize"
               >
                 <option value="pantry">Pantry</option>
                 <option value="fridge">Fridge</option>
@@ -128,7 +128,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(parseFloat(e.target.value) || 0)}
-                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
               />
             </div>
 
@@ -140,7 +140,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 placeholder="g, ml, pcs, cups, tbsp"
-                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -152,7 +152,7 @@ export const IngredientModal: React.FC<IngredientModalProps> = ({
               step="any"
               value={lowStockThreshold}
               onChange={(e) => setLowStockThreshold(parseFloat(e.target.value) || 0)}
-              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2 text-base text-foreground focus:outline-none focus:border-primary"
             />
           </div>
 

@@ -384,10 +384,10 @@ export function App() {
       )}
 
       {/* Main Container */}
-      <main className="flex-1 min-h-0 overflow-y-auto max-w-md mx-auto px-4 pt-4">
+      <main className="flex-1 min-h-0 overflow-y-auto w-full max-w-md mx-auto px-4">
         {/* TAB 1: PANTRY */}
         {activeTab === 'pantry' && (
-          <div className="space-y-3.5">
+          <div className="space-y-3.5 pt-4 pb-6">
             {/* Search & Add Bar */}
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
@@ -397,7 +397,7 @@ export function App() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search pantry items..."
-                  className="w-full bg-input border border-border rounded-xl pl-9 pr-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
+                  className="w-full bg-input border border-border rounded-xl pl-9 pr-3 py-2 text-base text-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                 />
               </div>
 
@@ -455,10 +455,10 @@ export function App() {
 
         {/* TAB 2: EQUIPMENT */}
         {activeTab === 'equipment' && (
-          <div className="space-y-3.5">
+          <div className="space-y-3.5 pt-4 pb-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-primary-foreground">Kitchen Tools & Appliances</h2>
+                <h2 className="text-sm font-bold text-foreground">Kitchen Tools & Appliances</h2>
                 <p className="text-[11px] text-muted-foreground">Toggle what's clean and ready to cook with.</p>
               </div>
 
@@ -485,45 +485,47 @@ export function App() {
 
         {/* TAB 3: AI CHEF CHAT */}
         {activeTab === 'ai' && (
-          <ChatInterface
-            chatMessages={chatMessages}
-            ingredients={ingredients}
-            equipment={equipment}
-            apiKey={settings.geminiApiKey}
-            model={settings.geminiModel}
-            savedRecipes={recipes}
-            onSendMessage={(msg) => updateChat([...chatMessages, msg])}
-            onSaveRecipe={(recipe) => {
-              if (!recipes.some((r) => r.id === recipe.id)) {
-                updateRecipes([recipe, ...recipes]);
-                setToastMessage(`Saved "${recipe.title}" to recipes! 🤌`);
-                setTimeout(() => setToastMessage(null), 3000);
-              }
-            }}
-            onCookRecipe={(recipe) => {
-              setRecipeDetailHideActions(true);
-              setSelectedRecipeDetail(recipe);
-            }}
-            onOpenSettings={() => setActiveTab('settings')}
-            onClearChat={() => {
-              updateChat([
-                {
-                  id: 'welcome-reset',
-                  sender: 'assistant',
-                  text: "Fresh chat started! What culinary idea shall we explore with your ingredients today? 🤌",
-                  timestamp: new Date().toISOString(),
-                },
-              ]);
-            }}
-          />
+          <div className="h-full pt-4">
+            <ChatInterface
+              chatMessages={chatMessages}
+              ingredients={ingredients}
+              equipment={equipment}
+              apiKey={settings.geminiApiKey}
+              model={settings.geminiModel}
+              savedRecipes={recipes}
+              onSendMessage={(msg) => updateChat([...chatMessages, msg])}
+              onSaveRecipe={(recipe) => {
+                if (!recipes.some((r) => r.id === recipe.id)) {
+                  updateRecipes([recipe, ...recipes]);
+                  setToastMessage(`Saved "${recipe.title}" to recipes! 🤌`);
+                  setTimeout(() => setToastMessage(null), 3000);
+                }
+              }}
+              onCookRecipe={(recipe) => {
+                setRecipeDetailHideActions(true);
+                setSelectedRecipeDetail(recipe);
+              }}
+              onOpenSettings={() => setActiveTab('settings')}
+              onClearChat={() => {
+                updateChat([
+                  {
+                    id: 'welcome-reset',
+                    sender: 'assistant',
+                    text: "Fresh chat started! What culinary idea shall we explore with your ingredients today? 🤌",
+                    timestamp: new Date().toISOString(),
+                  },
+                ]);
+              }}
+            />
+          </div>
         )}
 
         {/* TAB 4: RECIPES */}
         {activeTab === 'recipes' && (
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
+          <div className="space-y-3.5 pb-6">
+            <div className="sticky top-0 z-20 -mx-4 px-4 pt-4 pb-3 bg-background/95 backdrop-blur-sm border-b border-border/60 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-primary-foreground">Recipe Collection</h2>
+                <h2 className="text-sm font-bold text-foreground">Recipe Collection</h2>
                 <p className="text-[11px] text-muted-foreground">
                   {recipes.length} recipes matched against your pantry
                 </p>
@@ -557,31 +559,33 @@ export function App() {
 
         {/* TAB 5: SETTINGS */}
         {activeTab === 'settings' && (
-          <SettingsView
-            settings={settings}
-            exportCounts={{
-              ingredients: ingredients.length,
-              equipment: equipment.length,
-              recipes: recipes.length,
-              deductionHistory: storageService.getDeductionHistory().length,
-            }}
-            onSaveSettings={(newSettings) => {
-              setSettings(newSettings);
-              storageService.setSettings(newSettings);
-            }}
-            onRunOnboarding={() => setIsOnboardingOpen(true)}
-            onImportData={handleImportData}
-            onRecipeShareFile={handleRecipeShareFile}
-            onResetAllData={() => {
-              localStorage.clear();
-              setIngredients([]);
-              setEquipment([]);
-              setRecipes([]);
-              setChatMessages([]);
-              setSettings(storageService.getSettings());
-              setIsOnboardingOpen(true);
-            }}
-          />
+          <div className="pt-4">
+            <SettingsView
+              settings={settings}
+              exportCounts={{
+                ingredients: ingredients.length,
+                equipment: equipment.length,
+                recipes: recipes.length,
+                deductionHistory: storageService.getDeductionHistory().length,
+              }}
+              onSaveSettings={(newSettings) => {
+                setSettings(newSettings);
+                storageService.setSettings(newSettings);
+              }}
+              onRunOnboarding={() => setIsOnboardingOpen(true)}
+              onImportData={handleImportData}
+              onRecipeShareFile={handleRecipeShareFile}
+              onResetAllData={() => {
+                localStorage.clear();
+                setIngredients([]);
+                setEquipment([]);
+                setRecipes([]);
+                setChatMessages([]);
+                setSettings(storageService.getSettings());
+                setIsOnboardingOpen(true);
+              }}
+            />
+          </div>
         )}
       </main>
 

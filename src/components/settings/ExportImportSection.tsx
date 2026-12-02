@@ -32,7 +32,7 @@ const CountGrid: React.FC<{ counts: { label: string; count: number }[] }> = ({ c
         key={item.label}
         className="bg-surface-sunken/60 p-2 rounded-xl border border-border/60 text-center"
       >
-        <p className="text-xs font-bold text-primary-foreground">{item.count}</p>
+        <p className="text-xs font-bold text-foreground">{item.count}</p>
         <span className="text-[10px] text-muted-foreground uppercase font-semibold">{item.label}</span>
       </div>
     ))}
@@ -159,7 +159,7 @@ export const ExportImportSection: React.FC<ExportImportSectionProps> = ({ counts
                 <span className="text-[10px] font-bold uppercase tracking-wider text-primary-text">
                   Import Preview
                 </span>
-                <h2 className="text-base font-bold text-primary-foreground">
+                <h2 className="text-base font-bold text-foreground">
                   Import from {pendingEnvelope.exportedAt.split('T')[0]}
                 </h2>
               </div>

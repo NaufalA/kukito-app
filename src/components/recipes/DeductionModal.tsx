@@ -103,7 +103,7 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
         <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-primary-text">Inventory Auto-Deduct</span>
-            <h2 className="text-base font-bold text-primary-foreground flex items-center gap-1.5">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-1.5">
               Review Used Ingredients 🤌
             </h2>
           </div>
@@ -140,7 +140,7 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
                       disabled={isUnmatched}
                       className="w-4 h-4 rounded border-border-strong bg-surface-raised text-primary focus:ring-0 cursor-pointer"
                     />
-                    <span className="text-xs font-semibold text-primary-foreground truncate">
+                    <span className="text-xs font-semibold text-foreground truncate">
                       {`${item.ingredientName} (recipe: ${item.recipeAmount} ${item.recipeUnit})`}
                     </span>
                     {item.unitDifferent && (
@@ -186,7 +186,7 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
                         step="any"
                         value={item.deductAmount}
                         onChange={(e) => setDeductDirectly(idx, parseFloat(e.target.value) || 0)}
-                        className="w-14 bg-input border border-border rounded px-1.5 py-0.5 text-center text-base font-bold text-primary-foreground focus:outline-none focus:border-primary"
+                        className="w-14 bg-input border border-border rounded px-1.5 py-0.5 text-center text-base font-bold text-foreground focus:outline-none focus:border-primary"
                       />
                       <span className="text-[11px] text-muted-foreground">{item.unit}</span>
 

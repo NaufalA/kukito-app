@@ -20,7 +20,7 @@ export const AppearanceSettings: React.FC<AppearanceSettingsProps> = ({
 }) => {
   return (
     <div className="bg-surface border border-border rounded-2xl p-4 space-y-3">
-      <h3 className="text-xs font-bold text-primary-foreground uppercase tracking-wider">
+      <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
         Appearance
       </h3>
       <p className="text-xs text-muted-foreground">

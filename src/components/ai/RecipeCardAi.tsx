@@ -22,7 +22,7 @@ export const RecipeCardAi: React.FC<RecipeCardAiProps> = ({ recipe, isSaved, onS
         </div>
       </div>
 
-      <h4 className="text-sm font-bold text-primary-foreground">{recipe.title}</h4>
+      <h4 className="text-sm font-bold text-foreground">{recipe.title}</h4>
       <p className="text-xs text-muted-foreground mt-1">{recipe.description}</p>
 
       {/* Ingredients list */}

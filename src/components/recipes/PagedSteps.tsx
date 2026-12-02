@@ -132,7 +132,7 @@ return (
             <p className="text-base text-muted-foreground leading-relaxed mt-3">
               {step.description}
             </p>
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap gap-1.5">
               {step.ingredientNames?.map((ingredient, index) => {
                 const ingredientSplit = ingredient.split('|');
                 if (ingredientSplit.length > 1) {
