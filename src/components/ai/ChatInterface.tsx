@@ -91,7 +91,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
           {!apiKey && (
             <button
               onClick={onOpenSettings}
-              className="text-[11px] bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 font-semibold px-2.5 py-1 rounded-lg border border-orange-500/30 flex items-center gap-1.5 transition-all"
+              className="text-[11px] bg-primary/10 hover:bg-primary/20 text-primary-text font-semibold px-2.5 py-1 rounded-lg border border-primary/30 flex items-center gap-1.5 transition-all"
             >
               <Key className="w-3 h-3" /> Connect Gemini Key
             </button>
@@ -100,7 +100,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
         <button
           onClick={onClearChat}
-          className="text-[11px] text-slate-500 hover:text-slate-300 flex items-center gap-1"
+          className="text-[11px] text-subtle-foreground hover:text-foreground flex items-center gap-1"
           title="Reset conversation"
         >
           <RotateCcw className="w-3 h-3" /> Clear Chat
@@ -122,12 +122,12 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             >
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed ${isUser
-                  ? 'bg-orange-600 text-white rounded-br-sm'
-                  : 'bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-sm shadow-sm'
+                  ? 'bg-primary text-primary-foreground rounded-br-sm'
+                  : 'bg-surface border border-border text-foreground rounded-bl-sm shadow-sm'
                   }`}
               >
                 {!isUser && (
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-orange-400 uppercase tracking-wider mb-1">
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-primary-text uppercase tracking-wider mb-1">
                     <span>Chef Kukito 🤌</span>
                   </div>
                 )}
@@ -147,7 +147,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         })}
 
         {isLoading && (
-          <div className="flex items-center gap-2 text-xs text-orange-400 p-3 bg-slate-900 border border-slate-800 rounded-2xl max-w-[70%]">
+          <div className="flex items-center gap-2 text-xs text-primary-text p-3 bg-surface border border-border rounded-2xl max-w-[70%]">
             <span className="animate-spin text-sm">🤌</span>
             <span className="font-semibold animate-pulse">Chef Kukito is crafting your recipe...</span>
           </div>
@@ -170,7 +170,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
             textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
           }
         }}
-        className="shrink-0 flex items-center gap-2 pt-2 pb-2 border-t border-slate-800"
+        className="shrink-0 flex items-center gap-2 pt-2 pb-2 border-t border-border"
       >
         <textarea
           ref={textareaRef}
@@ -195,12 +195,12 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
           placeholder="Ask Chef Kukito (e.g., 'What can I make with chicken & rice?')"
           disabled={isLoading}
           rows={1}
-          className="flex-1 min-h-[10px] bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-500 resize-none overflow-y-hidden"
+          className="flex-1 min-h-[10px] bg-input border border-border rounded-xl px-3.5 py-2 text-sm text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none overflow-y-hidden"
         />
         <button
           type="submit"
           disabled={!input.trim() || isLoading}
-          className="w-10 h-10 rounded-xl bg-orange-600 hover:bg-orange-500 text-white flex items-center justify-center disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all shadow-md shadow-orange-600/20"
+          className="w-10 h-10 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground flex items-center justify-center disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all shadow-md shadow-primary/20"
         >
           <Send className="w-4 h-4" />
         </button>

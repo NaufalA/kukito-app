@@ -322,7 +322,7 @@ export function App() {
   }, {} as Record<string, number>);
 
   return (
-    <div className="flex h-dvh flex-col bg-[#0b0f19] text-slate-100">
+    <div className="flex h-dvh flex-col bg-background text-foreground">
       {/* App Header */}
       <Header
         ingredientCount={ingredients.filter((i) => i.quantity > 0).length}
@@ -346,13 +346,13 @@ export function App() {
             {/* Search & Add Bar */}
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-subtle-foreground absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search pantry items..."
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-500"
+                  className="w-full bg-input border border-border rounded-xl pl-9 pr-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                 />
               </div>
 
@@ -361,7 +361,7 @@ export function App() {
                   setEditingIngredient(null);
                   setIsIngredientModalOpen(true);
                 }}
-                className="flex items-center gap-1 px-3 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-600/20 active:scale-95 shrink-0"
+                className="flex items-center gap-1 px-3 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-md shadow-primary/20 active:scale-95 shrink-0"
               >
                 <Plus className="w-4 h-4" /> Add Item
               </button>
@@ -376,15 +376,15 @@ export function App() {
 
             {/* Ingredients List */}
             {filteredIngredients.length === 0 ? (
-              <div className="text-center py-12 px-4 bg-slate-900/50 border border-slate-800/80 rounded-2xl">
-                <Refrigerator className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-                <h3 className="text-sm font-bold text-slate-300">No ingredients found</h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+              <div className="text-center py-12 px-4 bg-surface/50 border border-border/80 rounded-2xl">
+                <Refrigerator className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+                <h3 className="text-sm font-bold text-muted-foreground">No ingredients found</h3>
+                <p className="text-xs text-subtle-foreground mt-1 max-w-xs mx-auto">
                   Add items to your pantry or tap the + Add Item button above!
                 </p>
                 <button
                   onClick={() => setIsOnboardingOpen(true)}
-                  className="mt-4 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-orange-400 rounded-xl text-xs font-semibold border border-slate-700 active:scale-95"
+                  className="mt-4 px-3.5 py-1.5 bg-surface-raised hover:bg-border-strong text-primary-text rounded-xl text-xs font-semibold border border-border-strong active:scale-95"
                 >
                   Run Starter Checklist 🤌
                 </button>
@@ -413,13 +413,13 @@ export function App() {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-white">Kitchen Tools & Appliances</h2>
-                <p className="text-[11px] text-slate-400">Toggle what's clean and ready to cook with.</p>
+                <h2 className="text-sm font-bold text-primary-foreground">Kitchen Tools & Appliances</h2>
+                <p className="text-[11px] text-muted-foreground">Toggle what's clean and ready to cook with.</p>
               </div>
 
               <button
                 onClick={() => setIsEquipmentModalOpen(true)}
-                className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-600/20 active:scale-95"
+                className="flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-md shadow-primary/20 active:scale-95"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Tool
               </button>
@@ -478,8 +478,8 @@ export function App() {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-white">Recipe Collection</h2>
-                <p className="text-[11px] text-slate-400">
+                <h2 className="text-sm font-bold text-primary-foreground">Recipe Collection</h2>
+                <p className="text-[11px] text-muted-foreground">
                   {recipes.length} recipes matched against your pantry
                 </p>
               </div>
@@ -487,7 +487,7 @@ export function App() {
               <div className="flex gap-2">
                 <button
                   onClick={handleOpenRecipeCreate}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 active:scale-95"
+                  className="flex items-center gap-1 px-3 py-1.5 bg-success hover:bg-success/90 text-success-foreground rounded-xl text-xs font-bold transition-all shadow-md shadow-success/20 active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" /> Create
                 </button>

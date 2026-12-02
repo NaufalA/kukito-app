@@ -9,9 +9,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-COMPLETED — Phase 5 refinement (AI chat composer: smaller input text, bottom padding, auto-expanding textarea).
-COMPLETED — Phase 5 refinement 2 (AI chat composer: remove persistent scrollbar from textarea via overflow-y-hidden).
-COMPLETED — Phase 6 (Theme foundation).
+IMPLEMENTING — Phase 8 (Theme migration B: recipes + modals).
 
 ## Completed phases
 
@@ -22,10 +20,19 @@ COMPLETED — Phase 6 (Theme foundation).
   - Refined: chip content uses justify-between so icon+label sit left and count sits right.
   - Refined: removed `whitespace-nowrap` so labels wrap instead of overflowing at 320px (verified via Playwright).
 - Phase 4 — Manifest orientation + viewport + input sizing (S): DONE
-  - Deviation: chat textarea uses `text-sm` (14px) for visual consistency with
-    rest of UI instead of `text-base` (16px). Pantry search input remains
-    `text-base` per Phase 4 requirement. This is a deliberate visual tradeoff.
+  - Deviation: chat textarea uses `text-sm` (14px) for visual consistency with rest of UI instead of `text-base` (16px). Pantry search input remains `text-base` per Phase 4 requirement. This is a deliberate visual tradeoff.
 - Phase 5 — App shell + chat composer fix (S): DONE
+- Phase 5 refinement — AI chat composer polish (text-sm, bottom padding, auto-expanding textarea): DONE
+- Phase 5 refinement 2 — remove persistent chat textarea scrollbar (overflow-y-hidden): DONE
+- Phase 6 — Theme foundation (S): DONE
+- Phase 7 — Theme migration A: shell + pantry + equipment (M): DONE
+- Phase 8 — Theme migration B: recipes + modals (M): DONE
+- Phase 9 — Theme migration C: AI + settings + onboarding (M): DONE
+
+## Active
+
+Phase 10 — Light palette + system default + Appearance (M)
+
 ## Decisions (confirmed with user, 2026-11-27)
 
 - **Wide viewport:** keep the bottom bar; screens are **pinnable/dockable** panes.

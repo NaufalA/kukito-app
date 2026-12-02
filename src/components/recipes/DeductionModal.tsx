@@ -97,22 +97,22 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 bg-surface-sunken/85 flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-surface border border-border rounded-2xl p-5 shadow-2xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-orange-400">Inventory Auto-Deduct</span>
-            <h2 className="text-base font-bold text-white flex items-center gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary-text">Inventory Auto-Deduct</span>
+            <h2 className="text-base font-bold text-primary-foreground flex items-center gap-1.5">
               Review Used Ingredients 🤌
             </h2>
           </div>
-          <button onClick={onClose} className="p-1 text-slate-400 hover:text-white">
+          <button onClick={onClose} className="p-1 text-muted-foreground hover:text-foreground">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-xs text-slate-400 mb-3">
+        <p className="text-xs text-muted-foreground mb-3">
           Adjust the numbers below to match what you actually used, or uncheck items you didn't use.
         </p>
 
@@ -127,8 +127,8 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
               <div
                 key={item.ingredientName + idx}
                 className={`p-3 rounded-xl border transition-all ${item.isExcluded
-                  ? 'bg-slate-900/50 border-slate-800/60 opacity-50'
-                  : 'bg-slate-950 border-slate-800'
+                  ? 'bg-surface/50 border-border/60 opacity-50'
+                  : 'bg-surface-sunken border-border'
                   }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -138,29 +138,29 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
                       checked={!item.isExcluded}
                       onChange={() => toggleExclude(idx)}
                       disabled={isUnmatched}
-                      className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-orange-600 focus:ring-0 cursor-pointer"
+                      className="w-4 h-4 rounded border-border-strong bg-surface-raised text-primary focus:ring-0 cursor-pointer"
                     />
-                    <span className="text-xs font-semibold text-white truncate">
+                    <span className="text-xs font-semibold text-primary-foreground truncate">
                       {`${item.ingredientName} (recipe: ${item.recipeAmount} ${item.recipeUnit})`}
                     </span>
                     {item.unitDifferent && (
                       <span
                         title="Recipe and stock units are different please review the deduction amount"
                       >
-                        <AlertTriangle className="w-2.5 h-2.5 text-amber-500" />
+                        <AlertTriangle className="w-2.5 h-2.5 text-warning" />
                       </span>
                     )}
                   </label>
 
                   {isUnmatched ? (
-                    <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700">
+                    <span className="text-[10px] bg-surface-raised text-muted-foreground px-2 py-0.5 rounded-full border border-border-strong">
                       Not in pantry
                     </span>
                   ) : (
-                    <div className="text-[11px] text-slate-400">
-                      Stock: <span className="font-medium text-slate-300">{item.currentStock} {item.unit}</span>
+                    <div className="text-[11px] text-muted-foreground">
+                      Stock: <span className="font-medium text-muted-foreground">{item.currentStock} {item.unit}</span>
                       {!item.isExcluded && (
-                        <span className={`ml-1.5 font-bold ${willBeDepleted ? 'text-red-400' : 'text-emerald-400'}`}>
+                        <span className={`ml-1.5 font-bold ${willBeDepleted ? 'text-danger' : 'text-success'}`}>
                           → {remaining > 0 ? remaining : 0} {item.unit}
                         </span>
                       )}
@@ -169,14 +169,14 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
                 </div>
 
                 {!item.isExcluded && !isUnmatched && (
-                  <div className="flex items-center justify-between bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
-                    <span className="text-[11px] text-slate-400 font-medium">Deduct quantity:</span>
+                  <div className="flex items-center justify-between bg-surface px-2.5 py-1.5 rounded-lg border border-border/80">
+                    <span className="text-[11px] text-muted-foreground font-medium">Deduct quantity:</span>
 
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => updateDeductAmount(idx, -1)}
-                        className="w-6 h-6 rounded bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95"
+                        className="w-6 h-6 rounded bg-surface-raised text-muted-foreground hover:text-foreground flex items-center justify-center active:scale-95"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -186,14 +186,14 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
                         step="any"
                         value={item.deductAmount}
                         onChange={(e) => setDeductDirectly(idx, parseFloat(e.target.value) || 0)}
-                        className="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-center text-base font-bold text-white focus:outline-none focus:border-orange-500"
+                        className="w-14 bg-input border border-border rounded px-1.5 py-0.5 text-center text-base font-bold text-primary-foreground focus:outline-none focus:border-primary"
                       />
-                      <span className="text-[11px] text-slate-400">{item.unit}</span>
+                      <span className="text-[11px] text-muted-foreground">{item.unit}</span>
 
                       <button
                         type="button"
                         onClick={() => updateDeductAmount(idx, 1)}
-                        className="w-6 h-6 rounded bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center active:scale-95"
+                        className="w-6 h-6 rounded bg-surface-raised text-muted-foreground hover:text-foreground flex items-center justify-center active:scale-95"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -206,16 +206,16 @@ export const DeductionModal: React.FC<DeductionModalProps> = ({
         </div>
 
         {/* Confirmation Footer */}
-        <div className="pt-3.5 border-t border-slate-800 flex items-center justify-between gap-3 mt-auto">
+        <div className="pt-3.5 border-t border-border flex items-center justify-between gap-3 mt-auto">
           <button
             onClick={onClose}
-            className="px-3.5 py-2 text-xs font-semibold text-slate-400 hover:text-white"
+            className="px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
             Cancel
           </button>
           <button
             onClick={handleConfirm}
-            className="flex items-center gap-1.5 px-4 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-600/20 active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-md shadow-primary/20 active:scale-95"
           >
             <Check className="w-4 h-4" /> Confirm & Update Inventory
           </button>

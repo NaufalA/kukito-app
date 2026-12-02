@@ -210,17 +210,17 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 bg-surface-sunken/90 flex items-center justify-center p-4">
+      <div className="w-full max-w-lg bg-surface border border-border rounded-2xl p-5 shadow-2xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-800 pb-3 bg-slate-900">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border pb-3 bg-surface">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-orange-400" />
-            <h2 className="text-base font-bold text-white">
+            <Sparkles className="w-5 h-5 text-primary-text" />
+            <h2 className="text-base font-bold text-primary-foreground">
               {isEditing ? 'Update Recipe' : 'Create New Recipe'}
             </h2>
           </div>
-          <button onClick={onClose} className="p-1 text-slate-400 hover:text-white">
+          <button onClick={onClose} className="p-1 text-muted-foreground hover:text-foreground">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -230,46 +230,46 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           <div className="space-y-4">
           {/* Title */}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">Recipe Title *</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Recipe Title *</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Garlic Butter Chicken"
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">Description</label>
+            <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Description</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Brief description of the recipe..."
               rows={4}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600 resize-none"
+              className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
             />
           </div>
 
           {/* Cuisine + Difficulty */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">Cuisine</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Cuisine</label>
               <input
                 type="text"
                 value={cuisine}
                 onChange={(e) => setCuisine(e.target.value)}
                 placeholder="e.g., Italian"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">Difficulty</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Difficulty</label>
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as 'Easy' | 'Medium' | 'Hard')}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-orange-500"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
               >
                 <option value="Easy">Easy</option>
                 <option value="Medium">Medium</option>
@@ -281,30 +281,30 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           {/* Times + Servings */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">Prep (min)</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Prep (min)</label>
               <input
                 type="number"
                 value={prepTimeMinutes}
                 onChange={(e) => setPrepTimeMinutes(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-orange-500"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">Cook (min)</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Cook (min)</label>
               <input
                 type="number"
                 value={cookTimeMinutes}
                 onChange={(e) => setCookTimeMinutes(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-orange-500"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1 block">Servings</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Servings</label>
               <input
                 type="number"
                 value={servings}
                 onChange={(e) => setServings(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none focus:border-orange-500"
+                className="w-full bg-input border border-border rounded-xl px-3 py-2.5 text-base text-primary-foreground focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -312,8 +312,8 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           {/* Ingredients */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ingredients</label>
-              <button onClick={addIngredient} className="text-[11px] text-orange-400 hover:text-orange-300 font-semibold">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Ingredients</label>
+              <button onClick={addIngredient} className="text-[11px] text-primary-text hover:text-primary-text font-semibold">
                 + Add Ingredient
               </button>
             </div>
@@ -326,24 +326,24 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     onChange={(e) => updateIngredient(idx, 'name', e.target.value)}
                     list="ingredient-list"
                     placeholder="Ingredient name"
-                    className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600"
+                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                   />
                   <input
                     type="number"
                     value={ing.amount}
                     onChange={(e) => updateIngredient(idx, 'amount', Number(e.target.value))}
                     placeholder="Amt"
-                    className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-2 text-base text-white focus:outline-none focus:border-orange-500"
+                    className="w-20 bg-input border border-border rounded-lg px-2 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
                   />
                   <input
                     type="text"
                     value={ing.unit}
                     onChange={(e) => updateIngredient(idx, 'unit', e.target.value)}
                     placeholder="unit"
-                    className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2 py-2 text-base text-white focus:outline-none focus:border-orange-500"
+                    className="w-20 bg-input border border-border rounded-lg px-2 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary"
                   />
                   {ingredients.length > 1 && (
-                    <button onClick={() => removeIngredient(idx)} className="p-2 text-slate-500 hover:text-red-400">
+                    <button onClick={() => removeIngredient(idx)} className="p-2 text-subtle-foreground hover:text-danger">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -362,8 +362,8 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           {/* Equipment */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Equipment Needed</label>
-              <button onClick={addEquipment} className="text-[11px] text-orange-400 hover:text-orange-300 font-semibold">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Equipment Needed</label>
+              <button onClick={addEquipment} className="text-[11px] text-primary-text hover:text-primary-text font-semibold">
                 + Add Equipment
               </button>
             </div>
@@ -376,10 +376,10 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     onChange={(e) => updateEquipment(idx, e.target.value)}
                     placeholder="e.g., Chef's Knife"
                     list="equipment-list"
-                    className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600"
+                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                   />
                   {equipment.length > 1 && (
-                    <button onClick={() => removeEquipment(idx)} className="p-2 text-slate-500 hover:text-red-400">
+                    <button onClick={() => removeEquipment(idx)} className="p-2 text-subtle-foreground hover:text-danger">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -396,21 +396,21 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           {/* Steps */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cooking Steps</label>
-              <button onClick={addStep} className="text-[11px] text-orange-400 hover:text-orange-300 font-semibold">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Cooking Steps</label>
+              <button onClick={addStep} className="text-[11px] text-primary-text hover:text-primary-text font-semibold">
                 + Add Step
               </button>
             </div>
             <div className="space-y-3">
               {steps.map((step, idx) => (
-                <div key={idx} className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+                <div key={idx} className="bg-surface-sunken border border-border rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-orange-400">Step {idx + 1}</span>
+                    <span className="text-[10px] font-bold text-primary-text">Step {idx + 1}</span>
                     {steps.length > 1 && (
                       <button onClick={() => {
                         const newSteps = steps.filter((_, i) => i !== idx);
                         setSteps(newSteps.length > 0 ? newSteps : [{ headline: '', description: '', ingredientNames: [] }]);
-                      }} className="p-1 text-slate-500 hover:text-red-400">
+                      }} className="p-1 text-subtle-foreground hover:text-danger">
                         <X className="w-3 h-3" />
                       </button>
                     )}
@@ -420,17 +420,17 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     value={step.headline}
                     onChange={(e) => updateStep(idx, 'headline', e.target.value)}
                     placeholder="Step headline"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600"
+                    className="w-full bg-surface-raised border border-border-strong rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                   />
                   <textarea
                     value={step.description}
                     onChange={(e) => updateStep(idx, 'description', e.target.value)}
                     placeholder="Step description..."
                     rows={4}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600 resize-none"
+                    className="w-full bg-surface-raised border border-border-strong rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
                   />
                   <div>
-                    <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1 block">
+                    <label className="text-[10px] font-semibold uppercase tracking-wider text-subtle-foreground mb-1 block">
                       Ingredients Used
                     </label>
                     {(stepIngredientSelections[idx] || []).map((sel, ingIdx) => (
@@ -441,7 +441,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                           onChange={(e) => updateStepIngredient(idx, ingIdx, 'name', e.target.value)}
                           list={`ingredient-options-${idx}`}
                           placeholder="Type or select..."
-                          className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600"
+                          className="flex-1 bg-surface-raised border border-border-strong rounded-lg px-2 py-1.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                         />
                         <datalist id={`ingredient-options-${idx}`}>
                           {ingredients
@@ -455,12 +455,12 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                           value={sel.measurement}
                           onChange={(e) => updateStepIngredient(idx, ingIdx, 'measurement', e.target.value)}
                           placeholder="e.g., 200g"
-                          className="w-28 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600"
+                          className="w-28 bg-surface-raised border border-border-strong rounded-lg px-2 py-1.5 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground"
                         />
                         <button
                           type="button"
                           onClick={() => removeStepIngredient(idx, ingIdx)}
-                          className="p-1 text-slate-500 hover:text-red-400"
+                          className="p-1 text-subtle-foreground hover:text-danger"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -469,7 +469,7 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     <button
                       type="button"
                       onClick={() => addStepIngredient(idx)}
-                      className="text-[10px] text-orange-400 hover:text-orange-300 font-semibold mt-0.5"
+                      className="text-[10px] text-primary-text hover:text-primary-text font-semibold mt-0.5"
                     >
                       + Add ingredient to step
                     </button>
@@ -482,8 +482,8 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
           {/* Tips */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pro Tips</label>
-              <button onClick={addTip} className="text-[11px] text-orange-400 hover:text-orange-300 font-semibold">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Pro Tips</label>
+              <button onClick={addTip} className="text-[11px] text-primary-text hover:text-primary-text font-semibold">
                 + Add Tip
               </button>
             </div>
@@ -495,10 +495,10 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
                     onChange={(e) => updateTip(idx, e.target.value)}
                     placeholder="e.g., Let it rest for 5 minutes"
                     rows={2}
-                    className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-base text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-600 resize-none"
+                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-base text-primary-foreground focus:outline-none focus:border-primary placeholder:text-subtle-foreground resize-none"
                   />
                   {tips.length > 1 && (
-                    <button onClick={() => removeTip(idx)} className="p-2 text-slate-500 hover:text-red-400">
+                    <button onClick={() => removeTip(idx)} className="p-2 text-subtle-foreground hover:text-danger">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -509,17 +509,17 @@ export const RecipeModal: React.FC<RecipeModalProps> = ({
         </div>
 
         {/* Action Buttons */}
-        <div className="pt-4 border-t border-slate-800 flex gap-2 mt-4">
+        <div className="pt-4 border-t border-border flex gap-2 mt-4">
           <button
             onClick={onClose}
-            className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-sm font-bold transition-all border border-slate-700 active:scale-95"
+            className="flex-1 py-3 bg-surface-raised hover:bg-border-strong text-foreground rounded-xl text-sm font-bold transition-all border border-border-strong active:scale-95"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={!title.trim()}
-            className="flex-1 py-3 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-sm font-bold transition-all shadow-md shadow-orange-600/20 flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40"
+            className="flex-1 py-3 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-sm font-bold transition-all shadow-md shadow-primary/20 flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40"
           >
             <Sparkles className="w-4 h-4" />
             {isEditing ? 'Update Recipe' : 'Save Recipe'}
