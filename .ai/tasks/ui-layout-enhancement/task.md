@@ -9,7 +9,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-IMPLEMENTING — Phase 14 (Workspace foundation).
+IMPLEMENTING — Phase 15a (Pane chrome + tab routing).
 
 ## Completed phases
 
@@ -34,10 +34,12 @@ IMPLEMENTING — Phase 14 (Workspace foundation).
 - Phase 12b — Cooking guide: switcher + Settings + default rule (S): DONE
 - Phase 13a — Extract `RecipeDetailContent` (S): DONE
 - Phase 13b — Extract `RecipeEditorContent` (S): DONE
+- Polish fixes — Light-theme foreground text, sticky Recipes header, Cooking Guide close button & paged chip gap, screen bottom padding, inline AI nav item: DONE
+- Phase 14 — Workspace foundation (state, single-pane host) (M): DONE
 
 ## Active
 
-Phase 14 — Workspace foundation (state, single-pane host) (M)
+Phase 15a — Pane chrome + tab routing (M)
 
 ## Decisions (confirmed with user, 2026-11-27)
 

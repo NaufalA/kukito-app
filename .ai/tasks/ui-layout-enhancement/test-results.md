@@ -1,46 +1,48 @@
-# Test Results: UI Layout Enhancement — Phases 13a–13b (Surface extractions)
+# Test Results: UI Layout Enhancement — Phase 14 (Workspace foundation)
 
 ## Build Validation
 
-- `npm run build` — PASS (both Phase 13a and Phase 13b)
-- `npx tsc --noEmit` — PASS (both Phase 13a and Phase 13b)
+- `npm run build` — PASS
+- `npx tsc --noEmit` — PASS
 - `git diff --check` — PASS
 - Repo-wide grep for palette literals outside `theme.css` — PASS (none)
 
 ## Browser Validation (Playwright + headless Chromium)
 
-**Browser:** `/usr/bin/chromium-browser` (headless) at `390×844`
-**Dev server:** `npm run dev` on http://localhost:5173
+**Browser:** `/usr/bin/chromium-browser` (headless) at `375×667` and `1280×800`
+**Dev server:** `npm run dev`
+**Video:** `videos/phase-14-verification.webm`
 
-### Results: 13/13 PASS
+### Results: 12/12 PASS
 
-| Phase | Check | Result |
-|-------|-------|--------|
-| 13b | Create modal opens with "Create New Recipe" heading | ✅ |
-| 13b | Editor modal fits `<= 90vh` and inner form scrolls (`759.6px / 844px`, `scrollHeight 1011 > clientHeight 681`) | ✅ |
-| 13b | Save Recipe creates recipe and closes modal | ✅ |
-| 13a | `RecipeDetailModal` renders cuisine, title, description, stats, ingredients with stock match, header actions, and footer actions | ✅ |
-| 13a | `RecipeDetailModal` fits within `<= 90vh` (`387.3px / 844px`) | ✅ |
-| 13a | Quick Deduct closes detail modal and opens `DeductionModal` | ✅ |
-| 13a | Start Cooking Mode closes detail modal and opens `CookingGuideModal` | ✅ |
-| 13b | Edit modal opens pre-populated from recipe ("Update Recipe", title, cuisine) | ✅ |
-| 13a | Header `X` button closes `RecipeDetailModal` | ✅ |
-| 13b | Update Recipe saves changes and closes modal | ✅ |
-| 13b | Re-opening Create modal resets form state after edit (`title === ""`) | ✅ |
-| 13b | Cancel button closes editor modal | ✅ |
-| 13a/13b | Zero console errors or uncaught page errors | ✅ |
+| Viewport | Check | Result |
+|----------|-------|--------|
+| 375×667 | Pantry tab renders via `SurfaceHost` (`PantryView`) | ✅ |
+| 375×667 | `PantryView` search filtering works | ✅ |
+| 375×667 | Equipment tab renders via `SurfaceHost` (`EquipmentView`) | ✅ |
+| 375×667 | AI Chef tab renders via `SurfaceHost` (`ChatInterface`) with visible composer | ✅ |
+| 375×667 | "Connect Gemini Key" routes to Settings via `workspace.navigateTab` | ✅ |
+| 375×667 | Recipes tab renders via `SurfaceHost` (`RecipesView`) | ✅ |
+| 375×667 | `RecipeDetailModal` opens and closes from `RecipesView` | ✅ |
+| 375×667 | `App.tsx` preserves pantry search state across tab switches | ✅ |
+| 375×667 | Single pane host with zero resize/pin controls | ✅ |
+| 1280×800 | Identical centered single-pane (`max-w-md` = 448px) with zero resize/pin controls | ✅ |
+| 1280×800 | All 5 tabs render via `SurfaceHost` | ✅ |
+| Both | Zero unexpected page errors | ✅ |
 
-## Phase 13a — Extract `RecipeDetailContent` (S)
+## Files Added / Changed
 
-Files:
-- `src/components/recipes/RecipeDetailContent.tsx` (new): Extracted dockable recipe detail surface with optional `onClose` for modal header close button.
-- `src/components/recipes/RecipeDetailModal.tsx`: Rewritten as thin modal overlay shell around `RecipeDetailContent`; modal props unchanged.
-
-## Phase 13b — Extract `RecipeEditorContent` (S)
-
-Files:
-- `src/components/recipes/RecipeEditorContent.tsx` (new): Extracted dockable recipe create/edit form surface with `showCloseButton` option and `useId()`-scoped datalist IDs.
-- `src/components/recipes/RecipeModal.tsx`: Rewritten as thin modal overlay shell around `RecipeEditorContent`; modal props unchanged.
+- `src/hooks/useMediaQuery.ts` (new): Safe `matchMedia` React hook.
+- `src/components/workspace/types.ts` (new): `Surface`, `DockableSurface`, `PaneState`, `WorkspaceState`, helpers.
+- `src/components/workspace/useWorkspace.ts` (new): Reducer-driven workspace state hook.
+- `src/components/workspace/SurfaceHost.tsx` (new): Routes all tab and dockable surfaces.
+- `src/components/workspace/Workspace.tsx` (new): Single-pane host container (no pin/resize chrome yet).
+- `src/components/pantry/PantryView.tsx` (new): Extracted from `App.tsx`.
+- `src/components/equipment/EquipmentView.tsx` (new): Extracted from `App.tsx`.
+- `src/components/recipes/RecipesView.tsx` (new): Extracted from `App.tsx`.
+- `src/App.tsx`: Uses `useWorkspace()` and renders `<Workspace />` while keeping all application data state in `App.tsx`.
+- `.ai/tasks/ui-layout-enhancement/task.md`: Marked Phase 14 complete.
+- `.ai/tasks/ui-layout-enhancement/test-results.md`: Recorded Phase 14 results.
 
 ## Failures
 
