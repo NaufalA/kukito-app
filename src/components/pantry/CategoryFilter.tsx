@@ -25,7 +25,7 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-2 py-1 text-xs">
+    <div className="grid grid-cols-2 @[28rem]:grid-cols-3 @[48rem]:grid-cols-4 gap-2 py-1 text-xs">
       {categories.map((cat) => {
         const isSelected = selectedCategory === cat.id;
         const count = categoryCounts[cat.id] ?? 0;

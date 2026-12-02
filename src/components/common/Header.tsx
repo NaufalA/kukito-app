@@ -9,7 +9,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ ingredientCount, equipmentCount }) => {
   return (
     <header className="sticky top-0 z-30 bg-surface/95 border-b border-border/80 px-4 py-3 backdrop-blur-none">
-      <div className="max-w-md mx-auto flex items-center justify-between">
+      <div className="max-w-md lg:max-w-none mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-sm shadow-primary/20">
             <span className="text-xl select-none" role="img" aria-label="pinched fingers">🤌</span>

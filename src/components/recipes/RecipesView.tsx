@@ -42,7 +42,7 @@ export const RecipesView: React.FC<RecipesViewProps> = ({
         </div>
       </div>
 
-      <div className="space-y-2.5">
+      <div className="grid grid-cols-1 @[28rem]:grid-cols-2 @[48rem]:grid-cols-3 gap-2.5">
         {recipes.map((recipe, index) => (
           <RecipeCard
             key={`${recipe.id}-${index}`}

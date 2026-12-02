@@ -14,6 +14,8 @@ interface InternalWorkspaceState extends WorkspaceState {
   nextPaneNum: number;
   /** Most-recently-focused pane IDs from oldest (index 0) to newest (last). */
   focusOrder: string[];
+  /** Incremented whenever navigation had to replace a pinned pane at MAX_PANES. */
+  allPinnedNoticeCount: number;
 }
 
 type WorkspaceAction =
@@ -24,7 +26,8 @@ type WorkspaceAction =
   | { type: 'PUSH_SURFACE'; surface: DockableSurface; paneId?: string }
   | { type: 'POP_SURFACE'; paneId?: string }
   | { type: 'RESIZE_PANES'; widths: number[] }
-  | { type: 'RESET_PANE_TO_TAB'; paneId: string; tab: TabType };
+  | { type: 'RESET_PANE_TO_TAB'; paneId: string; tab: TabType }
+  | { type: 'CLEAR_RECIPE'; recipeId: string };
 
 function createInitialState(): InternalWorkspaceState {
   return {
@@ -39,6 +42,7 @@ function createInitialState(): InternalWorkspaceState {
     activePaneId: 'pane-1',
     nextPaneNum: 2,
     focusOrder: ['pane-1'],
+    allPinnedNoticeCount: 0,
   };
 }
 
@@ -58,6 +62,11 @@ function normalizeWidths(panes: PaneState[]): PaneState[] {
   return panes.map((pane) => ({ ...pane, widthPct: (pane.widthPct / total) * 100 }));
 }
 
+function surfaceReferencesRecipe(surface: Surface, recipeId: string): boolean {
+  if (surface.kind === 'tab') return false;
+  return surface.recipeId === recipeId;
+}
+
 function workspaceReducer(
   state: InternalWorkspaceState,
   action: WorkspaceAction
@@ -65,13 +74,17 @@ function workspaceReducer(
   switch (action.type) {
     case 'NAVIGATE_TAB': {
       // Focus existing pane if this tab is already its root.
+      // If it was already active, reset to the root tab; if unfocused, keep its stack intact.
       const existing = state.panes.find((p) => getRootTab(p) === action.tab);
       if (existing) {
+        const isAlreadyActive = existing.id === state.activePaneId;
         return {
           ...state,
-          panes: state.panes.map((p) =>
-            p.id === existing.id ? { ...p, stack: [{ kind: 'tab', tab: action.tab }] } : p
-          ),
+          panes: isAlreadyActive
+            ? state.panes.map((p) =>
+                p.id === existing.id ? { ...p, stack: [{ kind: 'tab', tab: action.tab }] } : p
+              )
+            : state.panes,
           activePaneId: existing.id,
           focusOrder: touchFocusOrder(state.focusOrder, existing.id),
         };
@@ -134,11 +147,13 @@ function workspaceReducer(
         ),
         activePaneId: lrfId,
         focusOrder: touchFocusOrder(state.focusOrder, lrfId),
+        allPinnedNoticeCount: state.allPinnedNoticeCount + 1,
       };
     }
 
     case 'FOCUS_PANE': {
       if (!state.panes.some((p) => p.id === action.paneId)) return state;
+      if (state.activePaneId === action.paneId) return state;
       return {
         ...state,
         activePaneId: action.paneId,
@@ -246,6 +261,25 @@ function workspaceReducer(
       };
     }
 
+    case 'CLEAR_RECIPE': {
+      let changed = false;
+      const nextPanes = state.panes.map((p) => {
+        if (!p.stack.some((s) => surfaceReferencesRecipe(s, action.recipeId))) {
+          return p;
+        }
+        changed = true;
+        return {
+          ...p,
+          stack: [{ kind: 'tab' as const, tab: 'recipes' as TabType }],
+        };
+      });
+      if (!changed) return state;
+      return {
+        ...state,
+        panes: nextPanes,
+      };
+    }
+
     default:
       return state;
   }
@@ -299,11 +333,16 @@ export function useWorkspace() {
     dispatch({ type: 'RESET_PANE_TO_TAB', paneId, tab });
   }, []);
 
+  const clearRecipe = useCallback((recipeId: string) => {
+    dispatch({ type: 'CLEAR_RECIPE', recipeId });
+  }, []);
+
   return {
     state,
     activePane,
     activeSurface,
     activeTab,
+    allPinnedNoticeCount: internal.allPinnedNoticeCount,
     navigateTab,
     focusPane,
     togglePin,
@@ -312,5 +351,6 @@ export function useWorkspace() {
     popSurface,
     resizePanes,
     resetPaneToTab,
+    clearRecipe,
   };
 }

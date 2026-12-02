@@ -1,4 +1,5 @@
 import { TabType } from '../common/BottomNav';
+import { Recipe } from '../../types';
 
 export type Surface =
   | { kind: 'tab'; tab: TabType }
@@ -29,4 +30,30 @@ export function getTopSurface(pane: PaneState): Surface {
 export function getRootTab(pane: PaneState): TabType {
   const root = pane.stack[0];
   return root && root.kind === 'tab' ? root.tab : 'pantry';
+}
+
+const TAB_TITLES: Record<TabType, string> = {
+  pantry: 'Pantry',
+  equipment: 'Kitchen Gear',
+  ai: 'Kukito AI',
+  recipes: 'Recipes',
+  settings: 'Settings',
+};
+
+export function getSurfaceTitle(
+  surface: Surface,
+  resolveRecipe?: (recipeId: string) => Recipe | undefined
+): string {
+  switch (surface.kind) {
+    case 'tab':
+      return TAB_TITLES[surface.tab];
+    case 'recipe-detail':
+      return resolveRecipe?.(surface.recipeId)?.title ?? 'Recipe Detail';
+    case 'recipe-editor':
+      return surface.recipeId ? 'Edit Recipe' : 'New Recipe';
+    case 'cooking-guide': {
+      const recipe = resolveRecipe?.(surface.recipeId);
+      return recipe ? `Cooking: ${recipe.title}` : 'Cooking Guide';
+    }
+  }
 }

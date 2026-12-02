@@ -16,6 +16,7 @@ import { DeductionModal } from './components/recipes/DeductionModal';
 import { RecipeModal } from './components/recipes/RecipeModal';
 import { Workspace } from './components/workspace/Workspace';
 import { useWorkspace } from './components/workspace/useWorkspace';
+import { useMediaQuery } from './hooks/useMediaQuery';
 import { initiateGemini } from './services/gemini';
 
 // launchQueue.setConsumer() may only take one consumer; StrictMode runs effects
@@ -24,6 +25,7 @@ let launchQueueConsumerRegistered = false;
 
 export function App() {
   const workspace = useWorkspace();
+  const isWide = useMediaQuery('(min-width: 1024px)');
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -121,6 +123,14 @@ export function App() {
       mediaQuery.removeListener(handleChange);
     };
   }, [settings.theme]);
+
+  // Toast when navigating with all 3 panes pinned (replaces least-recently-focused pane).
+  useEffect(() => {
+    if (workspace.allPinnedNoticeCount === 0) return;
+    setToastMessage('All panes are pinned — replaced least recently used pane.');
+    const timer = setTimeout(() => setToastMessage(null), 3000);
+    return () => clearTimeout(timer);
+  }, [workspace.allPinnedNoticeCount]);
 
   // Save changes
   const updateIngredients = (newItems: Ingredient[]) => {
@@ -368,6 +378,11 @@ export function App() {
       {/* Workspace Host */}
       <Workspace
         state={workspace.state}
+        isWide={isWide}
+        resolveRecipe={(id) => recipes.find((r) => r.id === id)}
+        onFocusPane={workspace.focusPane}
+        onTogglePin={workspace.togglePin}
+        onClosePane={workspace.closePane}
         onPopSurface={workspace.popSurface}
         pantry={{
           ingredients,
