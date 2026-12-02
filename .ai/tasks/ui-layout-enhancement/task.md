@@ -9,7 +9,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-IMPLEMENTING — Phase 8 (Theme migration B: recipes + modals).
+IMPLEMENTING — Phase 14 (Workspace foundation).
 
 ## Completed phases
 
@@ -32,10 +32,12 @@ IMPLEMENTING — Phase 8 (Theme migration B: recipes + modals).
 - Phase 11 — Cooking guide: `ListSteps` extraction + setting field (S): DONE
 - Phase 12a — Cooking guide: `PagedSteps` (M): DONE
 - Phase 12b — Cooking guide: switcher + Settings + default rule (S): DONE
+- Phase 13a — Extract `RecipeDetailContent` (S): DONE
+- Phase 13b — Extract `RecipeEditorContent` (S): DONE
 
 ## Active
 
-Phase 13a — Extract `RecipeDetailContent` (S)
+Phase 14 — Workspace foundation (state, single-pane host) (M)
 
 ## Decisions (confirmed with user, 2026-11-27)
 

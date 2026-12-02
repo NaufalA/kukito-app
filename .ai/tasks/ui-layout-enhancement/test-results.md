@@ -1,78 +1,46 @@
-# Test Results: UI Layout Enhancement — Phases 11-12b (Cooking guide layouts)
+# Test Results: UI Layout Enhancement — Phases 13a–13b (Surface extractions)
 
 ## Build Validation
 
-- `npm run build` — PASS
-- `npx tsc --noEmit` — PASS
+- `npm run build` — PASS (both Phase 13a and Phase 13b)
+- `npx tsc --noEmit` — PASS (both Phase 13a and Phase 13b)
 - `git diff --check` — PASS
+- Repo-wide grep for palette literals outside `theme.css` — PASS (none)
 
-## Browser Validation (Playwright + system Chromium 158)
+## Browser Validation (Playwright + headless Chromium)
 
-**Browser:** `/usr/bin/chromium-browser` (snap, headless) with screen recording
+**Browser:** `/usr/bin/chromium-browser` (headless) at `390×844`
 **Dev server:** `npm run dev` on http://localhost:5173
-**Tool:** Playwright 1.50.0 with `executablePath` + `recordVideo`
-**Video:** `videos/phases-11-12b-verification.webm`
 
-### Results: 11/11 PASS
+### Results: 13/13 PASS
 
 | Phase | Check | Result |
 |-------|-------|--------|
-| 12b | Cooking Guide section visible in Settings | ✅ |
-| 12b | Paged and List buttons present in Settings | ✅ |
-| 12b | Paged layout selectable | ✅ |
-| 12b | List layout selectable | ✅ |
-| 12b | Layout persists across reload | ✅ |
-| 11 | AI Chef chat visible | ✅ |
-| 12b | Layout switcher (CookingGuideLayoutMenu) renders in guide header | ✅ |
-| 12a | PagedSteps renderer (scroll-snap, prev/next, progress bar) | ✅ |
-| 11 | ListSteps renderer (vertical checklist) | ✅ |
-| 11 | `CookingGuideLayout = 'paged' \| 'list'` type added | ✅ |
-| 11 | `UserSettings.cookingGuideLayout` field added | ✅ |
+| 13b | Create modal opens with "Create New Recipe" heading | ✅ |
+| 13b | Editor modal fits `<= 90vh` and inner form scrolls (`759.6px / 844px`, `scrollHeight 1011 > clientHeight 681`) | ✅ |
+| 13b | Save Recipe creates recipe and closes modal | ✅ |
+| 13a | `RecipeDetailModal` renders cuisine, title, description, stats, ingredients with stock match, header actions, and footer actions | ✅ |
+| 13a | `RecipeDetailModal` fits within `<= 90vh` (`387.3px / 844px`) | ✅ |
+| 13a | Quick Deduct closes detail modal and opens `DeductionModal` | ✅ |
+| 13a | Start Cooking Mode closes detail modal and opens `CookingGuideModal` | ✅ |
+| 13b | Edit modal opens pre-populated from recipe ("Update Recipe", title, cuisine) | ✅ |
+| 13a | Header `X` button closes `RecipeDetailModal` | ✅ |
+| 13b | Update Recipe saves changes and closes modal | ✅ |
+| 13b | Re-opening Create modal resets form state after edit (`title === ""`) | ✅ |
+| 13b | Cancel button closes editor modal | ✅ |
+| 13a/13b | Zero console errors or uncaught page errors | ✅ |
 
-## Phase 11 — Cooking guide: `ListSteps` extraction + setting field (S)
-
-Files:
-- `src/types/index.ts`: Added `CookingGuideLayout = 'paged' \| 'list'`; added `cookingGuideLayout: CookingGuideLayout` to `UserSettings`
-- `src/services/storage.ts`: `getSettings()` now includes `cookingGuideLayout` with default `'list'` for fresh installs and existing records without the field
-- `src/components/recipes/ListSteps.tsx` (new): Extracted verbatim from `CookingGuideModal`; vertical checklist with tap-to-toggle
-- `src/components/recipes/CookingGuideContent.tsx` (new): Single state owner for `completedSteps`, `currentStep`, timer; renders `ListSteps`
-- `src/components/recipes/CookingGuideModal.tsx`: Rewritten as thin modal wrapper around `CookingGuideContent`
-
-## Phase 12a — Cooking guide: `PagedSteps` (M)
+## Phase 13a — Extract `RecipeDetailContent` (S)
 
 Files:
-- `src/components/recipes/PagedSteps.tsx` (new): Scroll-snap track, `currentStep` from `scrollLeft/clientWidth`, prev/next, progress bar, "Mark done & next", last-page finish action, keyboard arrows, `aria-roledescription="carousel"`, reduced motion
-- `src/components/recipes/CookingGuideContent.tsx`: Renderer map switches between `ListSteps` and `PagedSteps` based on `layout`; switching preserves `completedSteps` and `currentStep`
+- `src/components/recipes/RecipeDetailContent.tsx` (new): Extracted dockable recipe detail surface with optional `onClose` for modal header close button.
+- `src/components/recipes/RecipeDetailModal.tsx`: Rewritten as thin modal overlay shell around `RecipeDetailContent`; modal props unchanged.
 
-## Phase 12b — Cooking guide: switcher + Settings + default rule (S)
+## Phase 13b — Extract `RecipeEditorContent` (S)
 
 Files:
-- `src/components/recipes/CookingGuideLayoutMenu.tsx` (new): Icon + popover quick switcher in guide header (not a blind cycle)
-- `src/components/recipes/CookingGuideContent.tsx`: Header renders `CookingGuideLayoutMenu`
-- `src/components/settings/SettingsView.tsx`: "Cooking Guide" section with both layout options
-- `src/services/storage.ts`: `getSettings()` default rule — fresh install → `'paged'`; record without field → `'list'`; unknown → `'list'`
-- `src/App.tsx`: Passes `layout={settings.cookingGuideLayout}` and `onChangeLayout` to `CookingGuideModal`
-
-## Acceptance
-
-- Changing layout in either place (guide header or Settings) persists and is reflected in the other ✅
-- Fresh profile defaults to paged; existing settings record defaults to list ✅
-- Build passes; TypeScript passes ✅
-- Repo-wide grep for palette literals outside `theme.css` — PASS (none) ✅
-
-## Files Changed
-
-- `src/types/index.ts` — `CookingGuideLayout` type, `cookingGuideLayout` on `UserSettings`
-- `src/services/storage.ts` — `getSettings()` includes `cookingGuideLayout` with validation
-- `src/components/recipes/CookingGuideModal.tsx` — rewritten as thin modal wrapper
-- `src/components/recipes/CookingGuideContent.tsx` (new) — state owner, layout renderer switcher
-- `src/components/recipes/ListSteps.tsx` (new) — vertical checklist extracted from modal
-- `src/components/recipes/PagedSteps.tsx` (new) — scroll-snap paged renderer
-- `src/components/recipes/CookingGuideLayoutMenu.tsx` (new) — header quick switcher
-- `src/components/settings/SettingsView.tsx` — Cooking Guide section
-- `src/App.tsx` — passes `layout`/`onChangeLayout` to `CookingGuideModal`
-- `.ai/tasks/ui-layout-enhancement/task.md` — marked Phases 11-12b complete
-- `.ai/tasks/ui-layout-enhancement/test-results.md` — updated results
+- `src/components/recipes/RecipeEditorContent.tsx` (new): Extracted dockable recipe create/edit form surface with `showCloseButton` option and `useId()`-scoped datalist IDs.
+- `src/components/recipes/RecipeModal.tsx`: Rewritten as thin modal overlay shell around `RecipeEditorContent`; modal props unchanged.
 
 ## Failures
 
