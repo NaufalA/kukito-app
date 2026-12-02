@@ -53,6 +53,7 @@ export interface SurfaceHostProps {
   };
   recipeSurfaces: {
     recipes: Recipe[];
+    resolveRecipe?: (recipeId: string) => Recipe | undefined;
     inventory: Ingredient[];
     equipmentList: Equipment[];
     cookingGuideLayout: CookingGuideLayout;
@@ -106,7 +107,9 @@ export const SurfaceHost: React.FC<SurfaceHostProps> = ({
       }
 
     case 'recipe-detail': {
-      const recipe = recipeSurfaces.recipes.find((r) => r.id === surface.recipeId);
+      const recipe =
+        recipeSurfaces.resolveRecipe?.(surface.recipeId) ??
+        recipeSurfaces.recipes.find((r) => r.id === surface.recipeId);
       if (!recipe) {
         return <RecipesView {...recipes} />;
       }
@@ -129,7 +132,9 @@ export const SurfaceHost: React.FC<SurfaceHostProps> = ({
 
     case 'recipe-editor': {
       const recipeToEdit = surface.recipeId
-        ? recipeSurfaces.recipes.find((r) => r.id === surface.recipeId) ?? null
+        ? recipeSurfaces.resolveRecipe?.(surface.recipeId) ??
+          recipeSurfaces.recipes.find((r) => r.id === surface.recipeId) ??
+          null
         : null;
       return (
         <div className="h-full py-4">
@@ -147,7 +152,9 @@ export const SurfaceHost: React.FC<SurfaceHostProps> = ({
     }
 
     case 'cooking-guide': {
-      const recipe = recipeSurfaces.recipes.find((r) => r.id === surface.recipeId);
+      const recipe =
+        recipeSurfaces.resolveRecipe?.(surface.recipeId) ??
+        recipeSurfaces.recipes.find((r) => r.id === surface.recipeId);
       if (!recipe) {
         return <RecipesView {...recipes} />;
       }

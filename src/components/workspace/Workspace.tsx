@@ -2,7 +2,7 @@ import React from 'react';
 import { Recipe } from '../../types';
 import { Pane } from './Pane';
 import { SurfaceHost, SurfaceHostProps } from './SurfaceHost';
-import { WorkspaceState, getTopSurface } from './types';
+import { WorkspaceState, getRootTab } from './types';
 
 export interface WorkspaceProps extends Omit<SurfaceHostProps, 'surface' | 'onPopSurface'> {
   state: WorkspaceState;
@@ -35,11 +35,13 @@ export const Workspace: React.FC<WorkspaceProps> = ({
     state.panes.find((pane) => pane.id === state.activePaneId) ?? state.panes[0];
 
   if (!isWide) {
-    const activeSurface = getTopSurface(activePane);
+    // Below `lg`, render only the active pane's root tab with no pin/pane chrome.
+    // Non-tab surfaces pushed on wide screens fall back to modals in `App.tsx`.
+    const rootSurface = { kind: 'tab' as const, tab: getRootTab(activePane) };
     return (
       <main className="flex-1 min-h-0 overflow-y-auto w-full max-w-md mx-auto px-4 @container">
         <SurfaceHost
-          surface={activeSurface}
+          surface={rootSurface}
           onPopSurface={() => onPopSurface(activePane.id)}
           {...hostProps}
         />

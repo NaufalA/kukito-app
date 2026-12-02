@@ -220,9 +220,14 @@ function workspaceReducer(
       const targetId = action.paneId ?? state.activePaneId;
       return {
         ...state,
-        panes: state.panes.map((p) =>
-          p.id === targetId ? { ...p, stack: [...p.stack, action.surface] } : p
-        ),
+        panes: state.panes.map((p) => {
+          if (p.id !== targetId) return p;
+          const top = getTopSurface(p);
+          if (top.kind === action.surface.kind && top.recipeId === action.surface.recipeId) {
+            return p;
+          }
+          return { ...p, stack: [...p.stack, action.surface] };
+        }),
         activePaneId: targetId,
         focusOrder: touchFocusOrder(state.focusOrder, targetId),
       };

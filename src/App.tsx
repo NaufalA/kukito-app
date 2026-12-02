@@ -47,6 +47,8 @@ export function App() {
   const [activeDeductionRecipe, setActiveDeductionRecipe] = useState<Recipe | null>(null);
   const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
   const [recipeToEdit, setRecipeToEdit] = useState<Recipe | null>(null);
+  // Holds unsaved AI-generated recipes opened in a docked wide-screen pane
+  const [ephemeralRecipes, setEphemeralRecipes] = useState<Record<string, Recipe>>({});
 
   // Incoming shared recipe (file handler launch or Settings → Import picker)
   const [pendingRecipeShare, setPendingRecipeShare] = useState<{
@@ -189,25 +191,63 @@ export function App() {
     updateEquipment(equipment.filter((e) => e.id !== id));
   };
 
+  const resolveRecipe = useCallback(
+    (recipeId: string) => recipes.find((r) => r.id === recipeId) ?? ephemeralRecipes[recipeId],
+    [recipes, ephemeralRecipes]
+  );
+
   // Recipe Handlers
   const handleDeleteRecipe = (recipeId: string) => {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (recipe && window.confirm(`Delete "${recipe.title}"?`)) {
       updateRecipes(recipes.filter((r) => r.id !== recipeId));
+      workspace.clearRecipe(recipeId);
       setToastMessage(`"${recipe.title}" deleted from collection.`);
       setTimeout(() => setToastMessage(null), 3000);
     }
     setSelectedRecipeDetail(null);
   };
 
+  const handleOpenRecipeDetail = (recipe: Recipe, hideActions = false) => {
+    if (isWide) {
+      if (!recipes.some((r) => r.id === recipe.id)) {
+        setEphemeralRecipes((prev) => ({ ...prev, [recipe.id]: recipe }));
+      }
+      workspace.pushSurface({ kind: 'recipe-detail', recipeId: recipe.id, hideActions });
+      return;
+    }
+    setRecipeDetailHideActions(hideActions);
+    setSelectedRecipeDetail(recipe);
+  };
+
   const handleOpenRecipeCreate = () => {
+    if (isWide) {
+      workspace.pushSurface({ kind: 'recipe-editor', recipeId: null });
+      return;
+    }
     setRecipeToEdit(null);
     setIsRecipeModalOpen(true);
   };
 
   const handleOpenRecipeEdit = (recipe: Recipe) => {
+    if (isWide) {
+      workspace.pushSurface({ kind: 'recipe-editor', recipeId: recipe.id });
+      return;
+    }
     setRecipeToEdit(recipe);
     setIsRecipeModalOpen(true);
+  };
+
+  const handleStartCooking = (recipe: Recipe) => {
+    if (isWide) {
+      if (!recipes.some((r) => r.id === recipe.id)) {
+        setEphemeralRecipes((prev) => ({ ...prev, [recipe.id]: recipe }));
+      }
+      workspace.pushSurface({ kind: 'cooking-guide', recipeId: recipe.id });
+      return;
+    }
+    setSelectedRecipeDetail(null);
+    setActiveCookingRecipe(recipe);
   };
 
   const handleSaveRecipe = (recipe: Recipe) => {
@@ -358,6 +398,38 @@ export function App() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
+  // Below `lg`, route any pushed non-tab surface on the active pane through
+  // the existing modals so resizing from wide to narrow never loses context.
+  const narrowDetailSurface =
+    !isWide && workspace.activeSurface.kind === 'recipe-detail'
+      ? workspace.activeSurface
+      : null;
+  const modalRecipeDetail =
+    selectedRecipeDetail ??
+    (narrowDetailSurface ? resolveRecipe(narrowDetailSurface.recipeId) ?? null : null);
+  const modalRecipeDetailHideActions = selectedRecipeDetail
+    ? recipeDetailHideActions
+    : Boolean(narrowDetailSurface?.hideActions);
+
+  const narrowGuideSurface =
+    !isWide && workspace.activeSurface.kind === 'cooking-guide'
+      ? workspace.activeSurface
+      : null;
+  const modalCookingRecipe =
+    activeCookingRecipe ??
+    (narrowGuideSurface ? resolveRecipe(narrowGuideSurface.recipeId) ?? null : null);
+
+  const narrowEditorSurface =
+    !isWide && workspace.activeSurface.kind === 'recipe-editor'
+      ? workspace.activeSurface
+      : null;
+  const modalRecipeEditorOpen = isRecipeModalOpen || Boolean(narrowEditorSurface);
+  const modalRecipeToEdit = isRecipeModalOpen
+    ? recipeToEdit
+    : narrowEditorSurface?.recipeId
+      ? resolveRecipe(narrowEditorSurface.recipeId) ?? null
+      : null;
+
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
       {/* App Header */}
@@ -379,7 +451,7 @@ export function App() {
       <Workspace
         state={workspace.state}
         isWide={isWide}
-        resolveRecipe={(id) => recipes.find((r) => r.id === id)}
+        resolveRecipe={resolveRecipe}
         onFocusPane={workspace.focusPane}
         onTogglePin={workspace.togglePin}
         onClosePane={workspace.closePane}
@@ -423,10 +495,7 @@ export function App() {
               setTimeout(() => setToastMessage(null), 3000);
             }
           },
-          onCookRecipe: (recipe) => {
-            setRecipeDetailHideActions(true);
-            setSelectedRecipeDetail(recipe);
-          },
+          onCookRecipe: (recipe) => handleOpenRecipeDetail(recipe, true),
           onOpenSettings: () => workspace.navigateTab('settings'),
           onClearChat: () => {
             updateChat([
@@ -443,10 +512,7 @@ export function App() {
           recipes,
           inventory: ingredients,
           onCreateRecipe: handleOpenRecipeCreate,
-          onOpenRecipe: (rec) => {
-            setRecipeDetailHideActions(false);
-            setSelectedRecipeDetail(rec);
-          },
+          onOpenRecipe: (rec) => handleOpenRecipeDetail(rec, false),
           onDeleteRecipe: handleDeleteRecipe,
           onEditRecipe: handleOpenRecipeEdit,
           onShareRecipe: handleShareRecipe,
@@ -478,6 +544,7 @@ export function App() {
         }}
         recipeSurfaces={{
           recipes,
+          resolveRecipe,
           inventory: ingredients,
           equipmentList: equipment,
           cookingGuideLayout: settings.cookingGuideLayout,
@@ -485,10 +552,7 @@ export function App() {
             setSettings({ ...settings, cookingGuideLayout: layout });
             storageService.setSettings({ ...settings, cookingGuideLayout: layout });
           },
-          onStartCooking: (rec) => {
-            setSelectedRecipeDetail(null);
-            setActiveCookingRecipe(rec);
-          },
+          onStartCooking: handleStartCooking,
           onDirectCookDeduct: (rec) => {
             setSelectedRecipeDetail(null);
             setActiveDeductionRecipe(rec);
@@ -548,38 +612,47 @@ export function App() {
       />
 
       <RecipeDetailModal
-        isOpen={!!selectedRecipeDetail}
-        recipe={selectedRecipeDetail}
+        isOpen={!!modalRecipeDetail}
+        recipe={modalRecipeDetail}
         inventory={ingredients}
         equipmentList={equipment}
-        onClose={() => setSelectedRecipeDetail(null)}
+        onClose={() => {
+          setSelectedRecipeDetail(null);
+          if (narrowDetailSurface) workspace.popSurface(workspace.activePane.id);
+        }}
         onStartCooking={(rec) => {
           setSelectedRecipeDetail(null);
+          if (narrowDetailSurface) workspace.popSurface(workspace.activePane.id);
           setActiveCookingRecipe(rec);
         }}
         onDirectCookDeduct={(rec) => {
           setSelectedRecipeDetail(null);
+          if (narrowDetailSurface) workspace.popSurface(workspace.activePane.id);
           setActiveDeductionRecipe(rec);
         }}
         onDelete={handleDeleteRecipe}
         onEdit={handleOpenRecipeEdit}
         onShare={handleShareRecipe}
-        hideActions={recipeDetailHideActions}
+        hideActions={modalRecipeDetailHideActions}
       />
 
-      {activeCookingRecipe && (
+      {modalCookingRecipe && (
         <CookingGuideModal
           isOpen={true}
-          recipe={activeCookingRecipe}
+          recipe={modalCookingRecipe}
           layout={settings.cookingGuideLayout}
           onChangeLayout={(layout) => {
             setSettings({ ...settings, cookingGuideLayout: layout });
             storageService.setSettings({ ...settings, cookingGuideLayout: layout });
           }}
-          onClose={() => setActiveCookingRecipe(null)}
-          onFinishCooking={() => {
-            const recipeToDeduct = activeCookingRecipe;
+          onClose={() => {
             setActiveCookingRecipe(null);
+            if (narrowGuideSurface) workspace.popSurface(workspace.activePane.id);
+          }}
+          onFinishCooking={() => {
+            const recipeToDeduct = modalCookingRecipe;
+            setActiveCookingRecipe(null);
+            if (narrowGuideSurface) workspace.popSurface(workspace.activePane.id);
             setActiveDeductionRecipe(recipeToDeduct);
           }}
         />
@@ -597,13 +670,14 @@ export function App() {
       )}
 
       <RecipeModal
-        isOpen={isRecipeModalOpen}
-        recipeToEdit={recipeToEdit}
+        isOpen={modalRecipeEditorOpen}
+        recipeToEdit={modalRecipeToEdit}
         inventory={ingredients}
         equipmentList={equipment}
         onClose={() => {
           setIsRecipeModalOpen(false);
           setRecipeToEdit(null);
+          if (narrowEditorSurface) workspace.popSurface(workspace.activePane.id);
         }}
         onSave={handleSaveRecipe}
         onUpdate={handleUpdateRecipe}
