@@ -5,6 +5,7 @@ import { listGeminiModels } from '../../services/gemini';
 import { ImportedData } from '../../services/export';
 import { ExportImportSection } from './ExportImportSection';
 import { AboutSection } from './AboutSection';
+import { AppearanceSettings } from './AppearanceSettings';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -123,6 +124,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </button>
       </form>
+
+      {/* Appearance */}
+      <AppearanceSettings
+        theme={settings.theme}
+        onChange={(theme) => onSaveSettings({ ...settings, theme })}
+      />
 
       {/* Data Export / Import */}
       <ExportImportSection counts={exportCounts} onImport={onImportData} onRecipeShareFile={onRecipeShareFile} />

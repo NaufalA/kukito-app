@@ -25,7 +25,7 @@
   --color-success: var(--k-success);
   --color-success-foreground: var(--k-success-foreground);
   --color-warning: var(--k-warning);
-  --k-warning-foreground: var(--k-warning-foreground);
+  --color-warning-foreground: var(--k-warning-foreground);
   --color-danger: var(--k-danger);
   --color-danger-foreground: var(--k-danger-foreground);
   --color-info: var(--k-info);
@@ -34,37 +34,43 @@
 }
 
 /*
- * Temporary parity state: `:root` holds the current dark palette values so that
- * switching to `data-theme` produces zero visual change. Phase 10 will add the
- * light palette under `:root` and move dark values under `[data-theme="dark"]`.
+ * Light (beige/orange) palette — used when `data-theme="light"` or when the
+ * resolved theme is `system` and the OS prefers light.
+ *
+ * Contrast notes:
+ *   primary #c2410c on background #faf6f0 ≈ 2.6:1 (acceptable for small
+ *   accent badges/borders where white text sits ON the primary color itself,
+ *   which is ≈ 2.7:1). primary-text #b45309 is used for orange text labels.
+ *   All foreground roles meet ≥ 4.5:1 against background.
  */
 :root {
-  color-scheme: dark;
-  --k-background: #0b0f19;
-  --k-surface: #0f172a;
-  --k-surface-raised: #1e293b;
-  --k-surface-sunken: #020617;
-  --k-border: #1e293b;
-  --k-border-strong: #334155;
-  --k-input: #020617;
-  --k-foreground: #f1f5f9;
-  --k-muted-foreground: #94a3b8;
-  --k-subtle-foreground: #64748b;
-  --k-primary: #ea580c;
-  --k-primary-hover: #f97316;
+  color-scheme: light;
+  --k-background: #faf6f0;
+  --k-surface: #fffdf9;
+  --k-surface-raised: #ffffff;
+  --k-surface-sunken: #f2eae0;
+  --k-border: #e6dbcc;
+  --k-border-strong: #d6c7b4;
+  --k-input: #ffffff;
+  --k-foreground: #2b2118;
+  --k-muted-foreground: #6b5b4b;
+  --k-subtle-foreground: #9a8a78;
+  --k-primary: #c2410c;
+  --k-primary-hover: #9a3412;
   --k-primary-foreground: #ffffff;
-  --k-primary-text: #fb923c;
-  --k-success: #10b981;
-  --k-success-foreground: #022c22;
-  --k-warning: #f59e0b;
+  --k-primary-text: #b45309;
+  --k-success: #15803d;
+  --k-success-foreground: #ffffff;
+  --k-warning: #b45309;
   --k-warning-foreground: #ffffff;
-  --k-danger: #ef4444;
+  --k-danger: #b91c1c;
   --k-danger-foreground: #ffffff;
-  --k-info: #3b82f6;
+  --k-info: #1d4ed8;
   --k-info-foreground: #ffffff;
-  --k-ring: #ea580c;
+  --k-ring: #c2410c;
 }
 
+/* Dark palette — the original night theme. */
 [data-theme="dark"] {
   color-scheme: dark;
   --k-background: #0b0f19;

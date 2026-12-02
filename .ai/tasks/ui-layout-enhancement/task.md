@@ -28,10 +28,7 @@ IMPLEMENTING — Phase 8 (Theme migration B: recipes + modals).
 - Phase 7 — Theme migration A: shell + pantry + equipment (M): DONE
 - Phase 8 — Theme migration B: recipes + modals (M): DONE
 - Phase 9 — Theme migration C: AI + settings + onboarding (M): DONE
-
-## Active
-
-Phase 10 — Light palette + system default + Appearance (M)
+- Phase 10 — Light palette + system default + Appearance (M): COMPLETED
 
 ## Decisions (confirmed with user, 2026-11-27)
 

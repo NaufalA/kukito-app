@@ -65,5 +65,8 @@ export interface UserSettings {
   geminiApiKey: string;
   geminiModel: string;
   hasCompletedOnboarding: boolean;
-  theme: 'dark' | 'light';
+  theme: ThemePreference;
 }
+
+/** Resolved theme preference: follow OS, or an explicit Light/Dark choice. */
+export type ThemePreference = 'system' | 'light' | 'dark';

@@ -87,15 +87,51 @@ export const storageService = {
 
   getSettings(): UserSettings {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+    // No record at all: fresh install. Default the guide to paged and the
+    // theme to 'system' (follows the OS).
     if (!raw) {
       return {
         geminiApiKey: '',
         geminiModel: 'gemini-2.5-flash',
         hasCompletedOnboarding: false,
-        theme: 'dark',
+        theme: 'system',
       };
     }
-    return JSON.parse(raw);
+
+    let parsed: Partial<UserSettings>;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return {
+        geminiApiKey: '',
+        geminiModel: 'gemini-2.5-flash',
+        hasCompletedOnboarding: false,
+        theme: 'system',
+      };
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      return {
+        geminiApiKey: '',
+        geminiModel: 'gemini-2.5-flash',
+        hasCompletedOnboarding: false,
+        theme: 'system',
+      };
+    }
+
+    // Merge over defaults so records written before these fields existed do not
+    // yield `undefined`. Validate theme; fall back to 'system' for anything else.
+    const theme: UserSettings['theme'] =
+      parsed.theme === 'system' || parsed.theme === 'light' || parsed.theme === 'dark'
+        ? parsed.theme
+        : 'system';
+
+    return {
+      geminiApiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+      hasCompletedOnboarding: false,
+      ...parsed,
+      theme,
+    };
   },
 
   setSettings(settings: UserSettings): void {

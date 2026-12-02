@@ -82,6 +82,51 @@ export function App() {
     }
   }, []);
 
+  // Apply the resolved theme: `data-theme` on <html> and <meta name="theme-color">.
+  // In 'system' mode we also listen to the OS color-scheme media query.
+  useEffect(() => {
+    var systemDark =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var dark =
+      settings.theme === 'dark' || (settings.theme === 'system' && systemDark);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', dark ? '#0b0f19' : '#faf6f0');
+    }
+
+    if (settings.theme !== 'system') {
+      return;
+    }
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    var handleChange = function () {
+      var dark2 =
+        settings.theme === 'system' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark2 ? 'dark' : 'light';
+      var meta2 = document.querySelector('meta[name="theme-color"]');
+      if (meta2) {
+        meta2.setAttribute('content', dark2 ? '#0b0f19' : '#faf6f0');
+      }
+    };
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return function () {
+        mediaQuery.removeEventListener('change', handleChange);
+      };
+    }
+    mediaQuery.addListener(handleChange);
+    return function () {
+      mediaQuery.removeListener(handleChange);
+    };
+  }, [settings.theme]);
+
   // Save changes
   const updateIngredients = (newItems: Ingredient[]) => {
     setIngredients(newItems);

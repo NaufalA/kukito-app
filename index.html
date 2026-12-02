@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -14,5 +14,28 @@
   <body class="font-['Plus_Jakarta_Sans',sans-serif] antialiased selection:bg-primary/30 selection:text-primary-text min-h-screen overflow-x-hidden">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Resolve the theme before first paint so there is no flash of the wrong palette. -->
+    <script>
+      (function () {
+        'use strict';
+        try {
+          var raw = localStorage.getItem('kukito_settings_v1');
+          var parsed = raw ? JSON.parse(raw) : {};
+          var pref = parsed.theme || 'system';
+          var systemDark =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark =
+            pref === 'dark' || (pref !== 'light' && systemDark);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', dark ? '#0b0f19' : '#faf6f0');
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
   </body>
 </html>
