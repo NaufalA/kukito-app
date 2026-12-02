@@ -95,6 +95,7 @@ export const storageService = {
         geminiModel: 'gemini-2.5-flash',
         hasCompletedOnboarding: false,
         theme: 'system',
+        cookingGuideLayout: 'paged',
       };
     }
 
@@ -107,6 +108,7 @@ export const storageService = {
         geminiModel: 'gemini-2.5-flash',
         hasCompletedOnboarding: false,
         theme: 'system',
+        cookingGuideLayout: 'list',
       };
     }
     if (!parsed || typeof parsed !== 'object') {
@@ -115,6 +117,7 @@ export const storageService = {
         geminiModel: 'gemini-2.5-flash',
         hasCompletedOnboarding: false,
         theme: 'system',
+        cookingGuideLayout: 'list',
       };
     }
 
@@ -124,6 +127,10 @@ export const storageService = {
       parsed.theme === 'system' || parsed.theme === 'light' || parsed.theme === 'dark'
         ? parsed.theme
         : 'system';
+    const cookingGuideLayout: UserSettings['cookingGuideLayout'] =
+      parsed.cookingGuideLayout === 'paged' || parsed.cookingGuideLayout === 'list'
+        ? parsed.cookingGuideLayout
+        : 'list';
 
     return {
       geminiApiKey: '',
@@ -131,6 +138,7 @@ export const storageService = {
       hasCompletedOnboarding: false,
       ...parsed,
       theme,
+      cookingGuideLayout,
     };
   },
 

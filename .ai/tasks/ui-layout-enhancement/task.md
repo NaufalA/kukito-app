@@ -28,7 +28,14 @@ IMPLEMENTING — Phase 8 (Theme migration B: recipes + modals).
 - Phase 7 — Theme migration A: shell + pantry + equipment (M): DONE
 - Phase 8 — Theme migration B: recipes + modals (M): DONE
 - Phase 9 — Theme migration C: AI + settings + onboarding (M): DONE
-- Phase 10 — Light palette + system default + Appearance (M): COMPLETED
+- Phase 10 — Light palette + system default + Appearance (M): DONE
+- Phase 11 — Cooking guide: `ListSteps` extraction + setting field (S): DONE
+- Phase 12a — Cooking guide: `PagedSteps` (M): DONE
+- Phase 12b — Cooking guide: switcher + Settings + default rule (S): DONE
+
+## Active
+
+Phase 13a — Extract `RecipeDetailContent` (S)
 
 ## Decisions (confirmed with user, 2026-11-27)
 

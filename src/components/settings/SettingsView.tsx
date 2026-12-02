@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Key, RotateCcw, ExternalLink, Sparkles, Check, Trash2 } from 'lucide-react';
+import { Key, RotateCcw, ExternalLink, Sparkles, Check, Trash2, LayoutGrid, List } from 'lucide-react';
 import { GeminiModel, UserSettings } from '../../types';
 import { listGeminiModels } from '../../services/gemini';
 import { ImportedData } from '../../services/export';
 import { ExportImportSection } from './ExportImportSection';
 import { AboutSection } from './AboutSection';
 import { AppearanceSettings } from './AppearanceSettings';
+import { CookingGuideLayoutMenu } from '../recipes/CookingGuideLayoutMenu';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -130,6 +131,44 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         theme={settings.theme}
         onChange={(theme) => onSaveSettings({ ...settings, theme })}
       />
+
+      {/* Cooking Guide layout */}
+      <div className="bg-surface border border-border rounded-2xl p-4 space-y-3">
+        <h3 className="text-xs font-bold text-primary-foreground uppercase tracking-wider">
+          Cooking Guide
+        </h3>
+        <p className="text-xs text-muted-foreground">
+          Choose how steps appear while cooking. You can also switch this from
+          the guide header.
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          {(['paged', 'list'] as const).map((value) => {
+            const isActive = settings.cookingGuideLayout === value;
+            return (
+              <button
+                key={value}
+                onClick={() =>
+                  onSaveSettings({ ...settings, cookingGuideLayout: value })
+                }
+                aria-pressed={isActive}
+                className={`flex items-center gap-2 p-3 rounded-xl border text-left transition-all active:scale-95 ${
+                  isActive
+                    ? 'bg-primary/10 border-primary text-primary-text'
+                    : 'bg-surface-raised border-border-strong text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {value === 'paged' ? (
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                ) : (
+                  <List className="w-3.5 h-3.5" />
+                )}
+                <span className="capitalize">{value}</span>
+                {isActive && <Check className="w-3.5 h-3.5" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Data Export / Import */}
       <ExportImportSection counts={exportCounts} onImport={onImportData} onRecipeShareFile={onRecipeShareFile} />

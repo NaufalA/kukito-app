@@ -66,7 +66,11 @@ export interface UserSettings {
   geminiModel: string;
   hasCompletedOnboarding: boolean;
   theme: ThemePreference;
+  cookingGuideLayout: CookingGuideLayout;
 }
 
 /** Resolved theme preference: follow OS, or an explicit Light/Dark choice. */
 export type ThemePreference = 'system' | 'light' | 'dark';
+
+/** Cooking guide step renderer: 'paged' (one step per page) or 'list' (vertical checklist). */
+export type CookingGuideLayout = 'paged' | 'list';

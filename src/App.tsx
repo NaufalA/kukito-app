@@ -651,6 +651,11 @@ export function App() {
         <CookingGuideModal
           isOpen={true}
           recipe={activeCookingRecipe}
+          layout={settings.cookingGuideLayout}
+          onChangeLayout={(layout) => {
+            setSettings({ ...settings, cookingGuideLayout: layout });
+            storageService.setSettings({ ...settings, cookingGuideLayout: layout });
+          }}
           onClose={() => setActiveCookingRecipe(null)}
           onFinishCooking={() => {
             const recipeToDeduct = activeCookingRecipe;
