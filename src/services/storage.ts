@@ -1,5 +1,29 @@
 import { Ingredient, Equipment, Recipe, DeductionRecord, ChatMessage, UserSettings } from '../types';
 
+export type WorkspaceRootTab = 'pantry' | 'equipment' | 'ai' | 'recipes' | 'settings';
+
+export interface PersistedWorkspacePane {
+  rootTab: WorkspaceRootTab;
+  pinned: boolean;
+  widthPct: number;
+}
+
+export interface PersistedWorkspaceLayout {
+  version: 1;
+  activeIndex: number;
+  panes: PersistedWorkspacePane[];
+}
+
+const VALID_WORKSPACE_TABS = new Set<WorkspaceRootTab>([
+  'pantry',
+  'equipment',
+  'ai',
+  'recipes',
+  'settings',
+]);
+
+const MAX_WORKSPACE_PANES = 3;
+
 const STORAGE_KEYS = {
   INGREDIENTS: 'kukito_ingredients_v1',
   EQUIPMENT: 'kukito_equipment_v1',
@@ -7,6 +31,7 @@ const STORAGE_KEYS = {
   CHAT: 'kukito_chat_v1',
   SETTINGS: 'kukito_settings_v1',
   DEDUCTION_HISTORY: 'kukito_deductions_v1',
+  WORKSPACE: 'kukito_workspace_v1',
 };
 
 export const ONBOARDING_STAPLES: Omit<Ingredient, 'id'>[] = [
@@ -167,5 +192,81 @@ export const storageService = {
     const [removed, ...rest] = records;
     localStorage.setItem(STORAGE_KEYS.DEDUCTION_HISTORY, JSON.stringify(rest));
     return removed;
+  },
+
+  getWorkspaceLayout(): PersistedWorkspaceLayout | null {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.WORKSPACE);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        parsed.version !== 1 ||
+        !Array.isArray(parsed.panes)
+      ) {
+        return null;
+      }
+
+      const seenTabs = new Set<WorkspaceRootTab>();
+      const validPanes: PersistedWorkspacePane[] = [];
+
+      for (const entry of parsed.panes) {
+        if (validPanes.length >= MAX_WORKSPACE_PANES) break;
+        if (!entry || typeof entry !== 'object') continue;
+        const tab = entry.rootTab as WorkspaceRootTab;
+        if (!VALID_WORKSPACE_TABS.has(tab) || seenTabs.has(tab)) continue;
+        seenTabs.add(tab);
+
+        const rawWidth =
+          typeof entry.widthPct === 'number' &&
+          Number.isFinite(entry.widthPct) &&
+          entry.widthPct > 0
+            ? entry.widthPct
+            : 0;
+
+        validPanes.push({
+          rootTab: tab,
+          pinned: Boolean(entry.pinned),
+          widthPct: rawWidth,
+        });
+      }
+
+      if (validPanes.length === 0) return null;
+
+      // Renormalize widths to sum to 100; fall back to equal shares if any width was invalid.
+      const hasInvalidWidth = validPanes.some((p) => p.widthPct <= 0);
+      const total = hasInvalidWidth
+        ? 0
+        : validPanes.reduce((sum, p) => sum + p.widthPct, 0);
+      const normalizedPanes = validPanes.map((p) => ({
+        ...p,
+        widthPct: total > 0 ? (p.widthPct / total) * 100 : 100 / validPanes.length,
+      }));
+
+      const rawActive =
+        typeof parsed.activeIndex === 'number' && Number.isInteger(parsed.activeIndex)
+          ? parsed.activeIndex
+          : 0;
+      const activeIndex = Math.min(Math.max(rawActive, 0), normalizedPanes.length - 1);
+
+      return {
+        version: 1,
+        activeIndex,
+        panes: normalizedPanes,
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  setWorkspaceLayout(layout: PersistedWorkspaceLayout): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.WORKSPACE, JSON.stringify(layout));
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.warn('Failed to persist workspace layout:', err);
+      }
+    }
   },
 };

@@ -9,7 +9,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-IMPLEMENTING — Phase 15a (Pane chrome + tab routing).
+IMPLEMENTED — All phases (1–16) complete on `feature/ui-layout-enhancement`.
 
 ## Completed phases
 
@@ -36,10 +36,13 @@ IMPLEMENTING — Phase 15a (Pane chrome + tab routing).
 - Phase 13b — Extract `RecipeEditorContent` (S): DONE
 - Polish fixes — Light-theme foreground text, sticky Recipes header, Cooking Guide close button & paged chip gap, screen bottom padding, inline AI nav item: DONE
 - Phase 14 — Workspace foundation (state, single-pane host) (M): DONE
+- Phase 15a — Pane chrome + tab routing (M): DONE
+- Phase 15b — Dock detail/editor/guide + narrow fallback (M): DONE
+- Phase 16 — Resize + layout persistence (M): DONE
 
 ## Active
 
-Phase 15a — Pane chrome + tab routing (M)
+None — ready for review / knowledge update.
 
 ## Decisions (confirmed with user, 2026-11-27)
 
@@ -65,15 +68,15 @@ Phase 15a — Pane chrome + tab routing (M)
 
 ### 1. Dockable workspace (lg+)
 
-- [ ] Up to 3 panes, each with a header (title, pin, close)
-- [ ] Any navigation-level surface can dock: Pantry, Equipment, AI Chef, Recipes,
+- [x] Up to 3 panes, each with a header (title, pin, close)
+- [x] Any navigation-level surface can dock: Pantry, Equipment, AI Chef, Recipes,
       Settings, recipe detail, recipe editor, cooking guide
-- [ ] Bottom nav navigates the active unpinned pane; pinned panes are not replaced
-- [ ] Opening a detail/editor/guide pushes into the focused pane on lg; stays a
+- [x] Bottom nav navigates the active unpinned pane; pinned panes are not replaced
+- [x] Opening a detail/editor/guide pushes into the focused pane on lg; stays a
       modal below lg (current behavior preserved)
-- [ ] Drag divider resizes adjacent panes; min width enforced; keyboard-resizable
-- [ ] Pane widths + pinned tabs persist across reload; transient stacks do not
-- [ ] Below `lg`: single pane, no pin controls, current modal behavior unchanged
+- [x] Drag divider resizes adjacent panes; min width enforced; keyboard-resizable
+- [x] Pane widths + pinned tabs persist across reload; transient stacks do not
+- [x] Below `lg`: single pane, no pin controls, current modal behavior unchanged
 
 ### 2. Cooking guide layout modes
 

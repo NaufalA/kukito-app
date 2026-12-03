@@ -1,5 +1,6 @@
-import { useReducer, useCallback, useMemo } from 'react';
+import { useReducer, useCallback, useMemo, useEffect, useRef } from 'react';
 import { TabType } from '../common/BottomNav';
+import { storageService } from '../../services/storage';
 import {
   DockableSurface,
   MAX_PANES,
@@ -9,6 +10,8 @@ import {
   getRootTab,
   getTopSurface,
 } from './types';
+
+const PERSIST_DEBOUNCE_MS = 300;
 
 interface InternalWorkspaceState extends WorkspaceState {
   nextPaneNum: number;
@@ -26,10 +29,12 @@ type WorkspaceAction =
   | { type: 'PUSH_SURFACE'; surface: DockableSurface; paneId?: string }
   | { type: 'POP_SURFACE'; paneId?: string }
   | { type: 'RESIZE_PANES'; widths: number[] }
+  | { type: 'RESIZE_ADJACENT'; leftIndex: number; leftPct: number; rightPct: number }
   | { type: 'RESET_PANE_TO_TAB'; paneId: string; tab: TabType }
-  | { type: 'CLEAR_RECIPE'; recipeId: string };
+  | { type: 'CLEAR_RECIPE'; recipeId: string }
+  | { type: 'RESET_WORKSPACE' };
 
-function createInitialState(): InternalWorkspaceState {
+function createDefaultState(): InternalWorkspaceState {
   return {
     panes: [
       {
@@ -42,6 +47,32 @@ function createInitialState(): InternalWorkspaceState {
     activePaneId: 'pane-1',
     nextPaneNum: 2,
     focusOrder: ['pane-1'],
+    allPinnedNoticeCount: 0,
+  };
+}
+
+function createInitialState(): InternalWorkspaceState {
+  const persisted = storageService.getWorkspaceLayout();
+  if (!persisted) return createDefaultState();
+
+  // Only root tabs are restored — never transient detail/editor/guide stacks.
+  const panes: PaneState[] = persisted.panes.map((p, idx) => ({
+    id: `pane-${idx + 1}`,
+    stack: [{ kind: 'tab', tab: p.rootTab }],
+    pinned: p.pinned,
+    widthPct: p.widthPct,
+  }));
+  const activePane = panes[persisted.activeIndex] ?? panes[0];
+  const focusOrder = [
+    ...panes.filter((p) => p.id !== activePane.id).map((p) => p.id),
+    activePane.id,
+  ];
+
+  return {
+    panes,
+    activePaneId: activePane.id,
+    nextPaneNum: panes.length + 1,
+    focusOrder,
     allPinnedNoticeCount: 0,
   };
 }
@@ -257,6 +288,23 @@ function workspaceReducer(
       };
     }
 
+    case 'RESIZE_ADJACENT': {
+      const { leftIndex, leftPct, rightPct } = action;
+      if (leftIndex < 0 || leftIndex + 1 >= state.panes.length) return state;
+      if (!Number.isFinite(leftPct) || !Number.isFinite(rightPct) || leftPct <= 0 || rightPct <= 0) {
+        return state;
+      }
+      const nextPanes = state.panes.map((pane, idx) => {
+        if (idx === leftIndex) return { ...pane, widthPct: leftPct };
+        if (idx === leftIndex + 1) return { ...pane, widthPct: rightPct };
+        return pane;
+      });
+      return {
+        ...state,
+        panes: normalizeWidths(nextPanes),
+      };
+    }
+
     case 'RESET_PANE_TO_TAB': {
       return {
         ...state,
@@ -285,6 +333,9 @@ function workspaceReducer(
       };
     }
 
+    case 'RESET_WORKSPACE':
+      return createDefaultState();
+
     default:
       return state;
   }
@@ -292,6 +343,7 @@ function workspaceReducer(
 
 export function useWorkspace() {
   const [internal, dispatch] = useReducer(workspaceReducer, undefined, createInitialState);
+  const isFirstRenderRef = useRef(true);
 
   const state: WorkspaceState = useMemo(
     () => ({
@@ -300,6 +352,35 @@ export function useWorkspace() {
     }),
     [internal.panes, internal.activePaneId]
   );
+
+  // Persist `{ rootTab, pinned, widthPct }[]` + activeIndex under `kukito_workspace_v1`
+  // (debounced). Transient stacks are stripped so only root tabs restore on reload.
+  const persistedPayloadKey = useMemo(() => {
+    const activeIndex = Math.max(
+      0,
+      internal.panes.findIndex((p) => p.id === internal.activePaneId)
+    );
+    return JSON.stringify({
+      version: 1 as const,
+      activeIndex,
+      panes: internal.panes.map((p) => ({
+        rootTab: getRootTab(p),
+        pinned: p.pinned,
+        widthPct: Number(p.widthPct.toFixed(3)),
+      })),
+    });
+  }, [internal.panes, internal.activePaneId]);
+
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      storageService.setWorkspaceLayout(JSON.parse(persistedPayloadKey));
+    }, PERSIST_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [persistedPayloadKey]);
 
   const activePane =
     state.panes.find((p) => p.id === state.activePaneId) ?? state.panes[0];
@@ -334,12 +415,23 @@ export function useWorkspace() {
     dispatch({ type: 'RESIZE_PANES', widths });
   }, []);
 
+  const resizeAdjacent = useCallback(
+    (leftIndex: number, leftPct: number, rightPct: number) => {
+      dispatch({ type: 'RESIZE_ADJACENT', leftIndex, leftPct, rightPct });
+    },
+    []
+  );
+
   const resetPaneToTab = useCallback((paneId: string, tab: TabType) => {
     dispatch({ type: 'RESET_PANE_TO_TAB', paneId, tab });
   }, []);
 
   const clearRecipe = useCallback((recipeId: string) => {
     dispatch({ type: 'CLEAR_RECIPE', recipeId });
+  }, []);
+
+  const resetWorkspace = useCallback(() => {
+    dispatch({ type: 'RESET_WORKSPACE' });
   }, []);
 
   return {
@@ -355,7 +447,9 @@ export function useWorkspace() {
     pushSurface,
     popSurface,
     resizePanes,
+    resizeAdjacent,
     resetPaneToTab,
     clearRecipe,
+    resetWorkspace,
   };
 }

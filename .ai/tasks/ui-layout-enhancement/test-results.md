@@ -1,48 +1,47 @@
-# Test Results: UI Layout Enhancement — Phase 14 (Workspace foundation)
+# Test Results: UI Layout Enhancement — Phases 15a, 15b, and 16
 
 ## Build Validation
 
-- `npm run build` — PASS
-- `npx tsc --noEmit` — PASS
+- `npm run build` — PASS (Phases 15a, 15b, and 16)
+- `npx tsc --noEmit` — PASS (Phases 15a, 15b, and 16)
 - `git diff --check` — PASS
 - Repo-wide grep for palette literals outside `theme.css` — PASS (none)
 
 ## Browser Validation (Playwright + headless Chromium)
 
-**Browser:** `/usr/bin/chromium-browser` (headless) at `375×667` and `1280×800`
+**Browser:** `/usr/bin/chromium-browser` (headless) at `1280×800` and `390×844`
 **Dev server:** `npm run dev`
-**Video:** `videos/phase-14-verification.webm`
+**Video:** `videos/phases-15a-16-verification.webm`
 
-### Results: 12/12 PASS
+### Results: 19/19 PASS
 
-| Viewport | Check | Result |
-|----------|-------|--------|
-| 375×667 | Pantry tab renders via `SurfaceHost` (`PantryView`) | ✅ |
-| 375×667 | `PantryView` search filtering works | ✅ |
-| 375×667 | Equipment tab renders via `SurfaceHost` (`EquipmentView`) | ✅ |
-| 375×667 | AI Chef tab renders via `SurfaceHost` (`ChatInterface`) with visible composer | ✅ |
-| 375×667 | "Connect Gemini Key" routes to Settings via `workspace.navigateTab` | ✅ |
-| 375×667 | Recipes tab renders via `SurfaceHost` (`RecipesView`) | ✅ |
-| 375×667 | `RecipeDetailModal` opens and closes from `RecipesView` | ✅ |
-| 375×667 | `App.tsx` preserves pantry search state across tab switches | ✅ |
-| 375×667 | Single pane host with zero resize/pin controls | ✅ |
-| 1280×800 | Identical centered single-pane (`max-w-md` = 448px) with zero resize/pin controls | ✅ |
-| 1280×800 | All 5 tabs render via `SurfaceHost` | ✅ |
-| Both | Zero unexpected page errors | ✅ |
+| Phase | Check | Result |
+|-------|-------|--------|
+| 15a | Starts with 1 pane at `1280×800` with `PaneHeader` | ✅ |
+| 15a | Pin Pantry + navigate to Gear opens 2nd pane | ✅ |
+| 15a | Pin Gear + navigate to Recipes opens 3rd pane with 2 resize handles | ✅ |
+| 15a | Pinned panes preserved; unpinned 3rd pane replaced by AI Chef | ✅ |
+| 16 | Keyboard `ArrowRight` on separator widens left pane (`421.3px → 497.2px`) | ✅ |
+| 16 | Pointer drag clamps pane width to `>= 320px` (`320.0px`) | ✅ |
+| 16 | Debounced workspace layout persisted under `kukito_workspace_v1` | ✅ |
+| 15b | Recipe detail opens docked inside pane at `1280px` (0 modal overlays) | ✅ |
+| 15b | Cooking guide opens docked inside pane at `1280px` (0 modal overlays) | ✅ |
+| 16 | Reload restores 3 panes, pins, and custom width (`456px`), dropping transient cooking-guide stack | ✅ |
+| 15b | Recipe editor opens docked inside pane at `1280px` (0 modal overlays) | ✅ |
+| 15b | Cancelling docked editor pops back to Recipes | ✅ |
+| 15b | Deleting a recipe open in a pane falls back to Recipes tab | ✅ |
+| 15a | Navigating with all 3 panes pinned replaces LRF pane and shows toast | ✅ |
+| 15a | Closing all panes down to the last falls back to Pantry | ✅ |
+| 15b | Persisted 3-pane layout at `390×844` renders 1 pane (active tab), 0 pin buttons, 0 separators | ✅ |
+| 15b | Recipe detail opens as modal at `390×844` (`modalCount=1`) | ✅ |
+| 16 | Corrupt `kukito_workspace_v1` payload falls back to single Pantry pane | ✅ |
+| All | Zero unexpected page errors across all scenarios | ✅ |
 
-## Files Added / Changed
+## Commits
 
-- `src/hooks/useMediaQuery.ts` (new): Safe `matchMedia` React hook.
-- `src/components/workspace/types.ts` (new): `Surface`, `DockableSurface`, `PaneState`, `WorkspaceState`, helpers.
-- `src/components/workspace/useWorkspace.ts` (new): Reducer-driven workspace state hook.
-- `src/components/workspace/SurfaceHost.tsx` (new): Routes all tab and dockable surfaces.
-- `src/components/workspace/Workspace.tsx` (new): Single-pane host container (no pin/resize chrome yet).
-- `src/components/pantry/PantryView.tsx` (new): Extracted from `App.tsx`.
-- `src/components/equipment/EquipmentView.tsx` (new): Extracted from `App.tsx`.
-- `src/components/recipes/RecipesView.tsx` (new): Extracted from `App.tsx`.
-- `src/App.tsx`: Uses `useWorkspace()` and renders `<Workspace />` while keeping all application data state in `App.tsx`.
-- `.ai/tasks/ui-layout-enhancement/task.md`: Marked Phase 14 complete.
-- `.ai/tasks/ui-layout-enhancement/test-results.md`: Recorded Phase 14 results.
+- **Phase 15a (`dc2b70b`):** `Pane`, `PaneHeader`, `lg` multi-pane CSS grid, pin/close/focus tab routing, "All panes are pinned" toast, container-query grids (`@container`).
+- **Phase 15b (`164a6a0`):** Dock recipe detail/editor/cooking guide into focused pane at `lg+`, ephemeral AI recipe lookup, deleted-recipe fallback to Recipes tab, narrow `< lg` modal fallback.
+- **Phase 16:** `ResizeHandle` (pointer drag, 320px clamp, keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End`, ARIA separator), `storageService.getWorkspaceLayout()`/`setWorkspaceLayout()` under `kukito_workspace_v1` with validation/renormalization and debounced writes.
 
 ## Failures
 

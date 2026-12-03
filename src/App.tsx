@@ -456,6 +456,7 @@ export function App() {
         onTogglePin={workspace.togglePin}
         onClosePane={workspace.closePane}
         onPopSurface={workspace.popSurface}
+        onResizeAdjacent={workspace.resizeAdjacent}
         pantry={{
           ingredients,
           selectedCategory,
@@ -539,6 +540,7 @@ export function App() {
             setRecipes([]);
             setChatMessages([]);
             setSettings(storageService.getSettings());
+            workspace.resetWorkspace();
             setIsOnboardingOpen(true);
           },
         }}
