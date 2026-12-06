@@ -1,4 +1,14 @@
-import { Ingredient, Equipment, Recipe, DeductionRecord, ChatMessage, UserSettings } from '../types';
+import {
+  Ingredient,
+  Equipment,
+  Recipe,
+  DeductionRecord,
+  ChatMessage,
+  UserSettings,
+  MIN_WORKSPACE_PANES,
+  MAX_WORKSPACE_PANES,
+  DEFAULT_WORKSPACE_PANES,
+} from '../types';
 
 export type WorkspaceRootTab = 'pantry' | 'equipment' | 'ai' | 'recipes' | 'settings';
 
@@ -22,7 +32,17 @@ const VALID_WORKSPACE_TABS = new Set<WorkspaceRootTab>([
   'settings',
 ]);
 
-const MAX_WORKSPACE_PANES = 3;
+function clampMaxPanes(value: unknown): number {
+  if (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= MIN_WORKSPACE_PANES &&
+    value <= MAX_WORKSPACE_PANES
+  ) {
+    return value;
+  }
+  return DEFAULT_WORKSPACE_PANES;
+}
 
 const STORAGE_KEYS = {
   INGREDIENTS: 'kukito_ingredients_v1',
@@ -121,6 +141,7 @@ export const storageService = {
         hasCompletedOnboarding: false,
         theme: 'system',
         cookingGuideLayout: 'paged',
+        maxPanes: DEFAULT_WORKSPACE_PANES,
       };
     }
 
@@ -134,6 +155,7 @@ export const storageService = {
         hasCompletedOnboarding: false,
         theme: 'system',
         cookingGuideLayout: 'list',
+        maxPanes: DEFAULT_WORKSPACE_PANES,
       };
     }
     if (!parsed || typeof parsed !== 'object') {
@@ -143,6 +165,7 @@ export const storageService = {
         hasCompletedOnboarding: false,
         theme: 'system',
         cookingGuideLayout: 'list',
+        maxPanes: DEFAULT_WORKSPACE_PANES,
       };
     }
 
@@ -156,6 +179,7 @@ export const storageService = {
       parsed.cookingGuideLayout === 'paged' || parsed.cookingGuideLayout === 'list'
         ? parsed.cookingGuideLayout
         : 'list';
+    const maxPanes = clampMaxPanes(parsed.maxPanes);
 
     return {
       geminiApiKey: '',
@@ -164,6 +188,7 @@ export const storageService = {
       ...parsed,
       theme,
       cookingGuideLayout,
+      maxPanes,
     };
   },
 
@@ -194,7 +219,8 @@ export const storageService = {
     return removed;
   },
 
-  getWorkspaceLayout(): PersistedWorkspaceLayout | null {
+  getWorkspaceLayout(maxPanes: number = MAX_WORKSPACE_PANES): PersistedWorkspaceLayout | null {
+    const limit = clampMaxPanes(maxPanes);
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.WORKSPACE);
       if (!raw) return null;
@@ -212,7 +238,7 @@ export const storageService = {
       const validPanes: PersistedWorkspacePane[] = [];
 
       for (const entry of parsed.panes) {
-        if (validPanes.length >= MAX_WORKSPACE_PANES) break;
+        if (validPanes.length >= limit) break;
         if (!entry || typeof entry !== 'object') continue;
         const tab = entry.rootTab as WorkspaceRootTab;
         if (!VALID_WORKSPACE_TABS.has(tab) || seenTabs.has(tab)) continue;

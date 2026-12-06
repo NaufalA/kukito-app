@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Key, RotateCcw, ExternalLink, Sparkles, Check, Trash2, LayoutGrid, List } from 'lucide-react';
-import { GeminiModel, UserSettings } from '../../types';
+import { Key, RotateCcw, ExternalLink, Check, Trash2, LayoutGrid, List, Columns3 } from 'lucide-react';
+import {
+  GeminiModel,
+  UserSettings,
+  MIN_WORKSPACE_PANES,
+  MAX_WORKSPACE_PANES,
+} from '../../types';
 import { listGeminiModels } from '../../services/gemini';
 import { ImportedData } from '../../services/export';
 import { ExportImportSection } from './ExportImportSection';
@@ -164,6 +169,43 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 )}
                 <span className="capitalize">{value}</span>
                 {isActive && <Check className="w-3.5 h-3.5" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Workspace Max Panes */}
+      <div className="bg-surface border border-border rounded-2xl p-4 space-y-3">
+        <div className="flex items-center gap-1.5">
+          <Columns3 className="w-3.5 h-3.5 text-primary-text" />
+          <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            Workspace Panes
+          </h3>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Maximum number of side-by-side panes allowed on wide screens.
+        </p>
+        <div className="grid grid-cols-5 gap-2">
+          {Array.from(
+            { length: MAX_WORKSPACE_PANES - MIN_WORKSPACE_PANES + 1 },
+            (_, idx) => MIN_WORKSPACE_PANES + idx
+          ).map((count) => {
+            const isActive = settings.maxPanes === count;
+            return (
+              <button
+                key={count}
+                type="button"
+                onClick={() => onSaveSettings({ ...settings, maxPanes: count })}
+                aria-pressed={isActive}
+                aria-label={`Max ${count} ${count === 1 ? 'pane' : 'panes'}`}
+                className={`py-2 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
+                  isActive
+                    ? 'bg-primary/10 border-primary text-primary-text'
+                    : 'bg-surface-raised border-border-strong text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {count}
               </button>
             );
           })}

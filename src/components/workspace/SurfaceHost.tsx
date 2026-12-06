@@ -22,6 +22,7 @@ export interface SurfaceHostProps {
   surface: Surface;
   onPopSurface?: () => void;
   onCloseSurface?: () => void;
+  onFinishCookingGuide?: () => void;
   pantry: PantryViewProps;
   equipment: EquipmentViewProps;
   ai: {
@@ -79,6 +80,7 @@ export const SurfaceHost: React.FC<SurfaceHostProps> = ({
   surface,
   onPopSurface,
   onCloseSurface,
+  onFinishCookingGuide,
   pantry,
   equipment,
   ai,
@@ -168,7 +170,7 @@ export const SurfaceHost: React.FC<SurfaceHostProps> = ({
             layout={recipeSurfaces.cookingGuideLayout}
             onChangeLayout={recipeSurfaces.onChangeCookingGuideLayout}
             onFinishCooking={() => {
-              (onCloseSurface ?? onPopSurface)?.();
+              (onFinishCookingGuide ?? onCloseSurface ?? onPopSurface)?.();
               recipeSurfaces.onFinishCooking(recipe);
             }}
             onTimerComplete={recipeSurfaces.onTimerComplete}

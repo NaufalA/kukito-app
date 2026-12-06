@@ -24,13 +24,13 @@ import { initiateGemini } from './services/gemini';
 let launchQueueConsumerRegistered = false;
 
 export function App() {
-  const workspace = useWorkspace();
+  const [settings, setSettings] = useState<UserSettings>(() => storageService.getSettings());
+  const workspace = useWorkspace(settings.maxPanes);
   const isWide = useMediaQuery('(min-width: 1024px)');
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [settings, setSettings] = useState<UserSettings>(storageService.getSettings());
 
   // Search & Filter States
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -471,8 +471,11 @@ export function App() {
         onFocusPane={workspace.focusPane}
         onTogglePin={workspace.togglePin}
         onClosePane={workspace.closePane}
+        onFinishCookingGuidePane={workspace.finishCookingGuidePane}
         onPopSurface={workspace.popSurface}
         onResizeAdjacent={workspace.resizeAdjacent}
+        onReorderPanes={workspace.reorderPanes}
+        onMovePaneBy={workspace.movePaneBy}
         pantry={{
           ingredients,
           selectedCategory,
@@ -671,7 +674,7 @@ export function App() {
           onFinishCooking={() => {
             const recipeToDeduct = modalCookingRecipe;
             setActiveCookingRecipe(null);
-            if (narrowGuideSurface) workspace.closePane(workspace.activePane.id);
+            if (narrowGuideSurface) workspace.finishCookingGuidePane(workspace.activePane.id);
             setActiveDeductionRecipe(recipeToDeduct);
           }}
           onTimerComplete={handleTimerComplete}

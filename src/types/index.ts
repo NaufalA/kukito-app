@@ -67,6 +67,7 @@ export interface UserSettings {
   hasCompletedOnboarding: boolean;
   theme: ThemePreference;
   cookingGuideLayout: CookingGuideLayout;
+  maxPanes: number;
 }
 
 /** Resolved theme preference: follow OS, or an explicit Light/Dark choice. */
@@ -74,3 +75,7 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 /** Cooking guide step renderer: 'paged' (one step per page) or 'list' (vertical checklist). */
 export type CookingGuideLayout = 'paged' | 'list';
+
+export const MIN_WORKSPACE_PANES = 1;
+export const MAX_WORKSPACE_PANES = 5;
+export const DEFAULT_WORKSPACE_PANES = 3;
