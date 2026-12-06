@@ -26,6 +26,7 @@ let launchQueueConsumerRegistered = false;
 export function App() {
   const workspace = useWorkspace();
   const isWide = useMediaQuery('(min-width: 1024px)');
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -430,12 +431,27 @@ export function App() {
       ? resolveRecipe(narrowEditorSurface.recipeId) ?? null
       : null;
 
+  const resolvedTheme: 'light' | 'dark' =
+    settings.theme === 'dark' || (settings.theme === 'system' && systemDark)
+      ? 'dark'
+      : 'light';
+
+  const handleToggleHeaderTheme = () => {
+    const nextTheme: UserSettings['theme'] = resolvedTheme === 'dark' ? 'light' : 'dark';
+    const nextSettings = { ...settings, theme: nextTheme };
+    setSettings(nextSettings);
+    storageService.setSettings(nextSettings);
+  };
+
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
       {/* App Header */}
       <Header
         ingredientCount={ingredients.filter((i) => i.quantity > 0).length}
         equipmentCount={equipment.filter((e) => e.isAvailable).length}
+        resolvedTheme={resolvedTheme}
+        onToggleTheme={handleToggleHeaderTheme}
+        paneCount={workspace.state.panes.length}
       />
 
       {/* Floating Undo Toast */}

@@ -32,15 +32,15 @@ export const IngredientCard: React.FC<IngredientCardProps> = ({
       }`}
     >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <h3 className="text-sm font-semibold text-foreground truncate">{ingredient.name}</h3>
           {isDepleted && (
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-danger/20 text-danger px-1.5 py-0.5 rounded border border-danger/30">
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-danger/20 text-danger px-1.5 py-0.5 rounded border border-danger/30 shrink-0 whitespace-nowrap">
               Out
             </span>
           )}
           {isLowStock && (
-            <span className="text-[10px] font-semibold bg-warning/20 text-warning px-1.5 py-0.5 rounded border border-warning/30 flex items-center gap-0.5">
+            <span className="text-[10px] font-semibold bg-warning/20 text-warning px-1.5 py-0.5 rounded border border-warning/30 flex items-center gap-0.5 shrink-0 whitespace-nowrap">
               <AlertTriangle className="w-2.5 h-2.5" /> Low
             </span>
           )}
@@ -56,7 +56,7 @@ export const IngredientCard: React.FC<IngredientCardProps> = ({
       </div>
 
       {/* Quick Stepper & Actions */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={() => onUpdateQuantity(ingredient.id, -1)}
           disabled={ingredient.quantity <= 0}
