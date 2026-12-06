@@ -686,3 +686,50 @@ None. All decisions were confirmed with the user on 2026-11-27:
   break after the IndexedDB migration.
 - Keep `paged` and `list` behind a renderer map; do not fork timer/completion logic
   per layout.
+
+## Phase 17 Refinements (User Feedback, 2026-12-06)
+
+Post-implementation review identified seven concrete UX improvements, split into **Phase 17a** and **Phase 17b**:
+
+### 17a-1. Wide-screen container width (~65–70%)
+- Currently `Workspace` spans `100%` of the viewport at `lg+`, which makes 1–2 panes uncomfortably wide on 1440px–2560px displays.
+- Constrain the wide workspace and matching `Header` inner row to:
+  - 1 pane: `lg:w-[70%] lg:max-w-4xl lg:mx-auto`
+  - 2–3 panes: `lg:w-[min(100%,max(70vw,980px))] lg:max-w-[1600px] lg:mx-auto`
+  - Frame the centered workspace with subtle `lg:border-x lg:border-border/60`.
+- Why the `980px` floor for 2–3 panes: 3 panes × `320px` min-width + 2 × `8px` resize handles = `976px`, so a `1024px–1280px` laptop can still hold 3 unsquished panes while `1440px–1920px` monitors sit cleanly at 70% (`1008px–1344px`).
+
+### 17a-2. Card & button responsiveness when panes are pinned
+- Root cause: `@[28rem]` (`448px`) split a `460px` pinned pane into two `~210px` columns, crushing `RecipeCard`'s 4-button footer (`~290px` min) and `IngredientCard`'s stepper (`~135px`). `CategoryFilter`'s `@[28rem]:grid-cols-3` caused 3 narrow columns where labels wrapped badly.
+- Fix:
+  - Raise container-query thresholds to match actual card minimums:
+    - `RecipesView`: `grid-cols-1 @[42rem]:grid-cols-2 @[64rem]:grid-cols-3`
+    - `PantryView` / `EquipmentView`: `grid-cols-1 @[36rem]:grid-cols-2 @[56rem]:grid-cols-3`
+    - `CategoryFilter`: `grid-cols-2 @[34rem]:grid-cols-3 @[52rem]:grid-cols-4`
+  - Harden `RecipeCard` (`flex-wrap gap-2` footer, `flex-wrap` + `whitespace-nowrap` action buttons, `min-w-0 truncate` badge) and `IngredientCard` (`shrink-0` stepper & status pills).
+
+### 17a-3. Header theme toggle
+- Add a single-tap theme toggle button (Sun/Moon) on the right side of `Header.tsx`.
+- Toggles between explicit `'light'` and `'dark'` based on the currently resolved theme (so one click always gives immediate visual feedback even when starting from `'system'`), persisting through `onSaveSettings`. Settings → Appearance retains the full 3-way `System / Light / Dark` selector.
+
+### 17b-1. Standalone Cooking Guide panes on wide screens
+- Currently `handleStartCooking` pushes `cooking-guide` onto the active pane's stack, hiding the Recipes list and blocking simultaneous recipes.
+- Allow `PaneState.stack[0]` to be `{ kind: 'cooking-guide', recipeId }` (standalone guide pane) via a new `OPEN_COOKING_GUIDE_PANE` reducer action:
+  - If a pane already hosts that recipe's cooking guide, focus it.
+  - Otherwise, if `panes.length < 3`, spawn a new pane (`pinned: true` so bottom-nav clicks don't wipe an active cooking session/timer).
+  - If already at 3 panes, replace the least-recently-focused non-Recipes pane (or LRF pane if all are guides/Recipes) and surface a toast.
+- `getRootTab(pane)` returns `TabType | null`; `kukito_workspace_v1` persists only tab-rooted panes so reloads never resurrect stale cooking sessions.
+- Below `lg`, `CookingGuideModal` behavior is unchanged.
+
+### 17b-2. Single bottom control bar in Paged Cooking Guide
+- Root cause: `CookingGuideContent` always rendered a bottom `"Dish Finished! Deduct Ingredients"` CTA while `PagedSteps` also rendered its own progress bar + prev/next + primary CTA above it, producing two stacked primary CTAs.
+- Fix: render `CookingGuideContent`'s standalone done footer only when `layout === 'list'`. In `paged` mode, give the steps host `flex-1 min-h-0 flex flex-col` so `PagedSteps`'s own progress + prev/next + CTA (`Mark done & next` → `Dish Finished! Deduct Ingredients` on the last step) acts as the sole bottom footer.
+
+### 17b-3. Timer button visibility in light mode
+- Root cause: timer preset buttons (`+1m`, `+3m`, `+5m`, `+10m`, `+30s`) used borderless `bg-surface-raised` (`#ffffff` in light mode) on a `bg-surface` (`#fffdf9`) card, making them appear invisible/transparent.
+- Fix: style timer preset/control buttons with `bg-surface-sunken border border-border-strong text-foreground hover:bg-border` (and give the `PagedSteps` progress bar track `bg-border`) for clear contrast in both light and dark themes.
+
+### 17b-4. Timer end notification with sound
+- Create `src/services/timerAlert.ts` using the native Web Audio API (`AudioContext` / `webkitAudioContext`) to synthesize a pleasant multi-tone kitchen chime (zero external audio files or runtime dependencies; fully offline).
+- Unlock/resume `AudioContext` on the timer-start button click so mobile autoplay policies permit audio when the timer finishes.
+- Track wall-clock target timestamp (`endsAtRef`) for drift-free countdowns and a `timerFinished` visual state (`"Time's up!"` highlighted timer card with `Dismiss` and `+1m`), mute toggle on the timer widget (default unmuted), optional `navigator.vibrate`, and a toast notification (`"Timer finished for <recipe>!"`) via `App.tsx`.

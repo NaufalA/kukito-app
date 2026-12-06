@@ -67,8 +67,10 @@
 | 15a | Pane chrome + tab routing | M | 14 | ~5 |
 | 15b | Dock detail/editor/guide + narrow fallback | M | 15a | ~3 |
 | 16 | Resize + layout persistence | M | 15a | ~4 |
+| 17a | Wide max-width, card responsiveness & header theme toggle | M | 16 | ~8 |
+| 17b | Standalone cooking-guide panes, paged CTA & timer end alert | M | 16 | ~6 |
 
-Phases 12, 13 and 15 are split at natural seams; do not merge the halves.
+Phases 12, 13, 15 and 17 are split at natural seams; do not merge the halves.
 
 ---
 
@@ -371,6 +373,60 @@ split it into its own phase (4b) rather than rushing it.
 - Drag and keyboard resize work; reload restores layout.
 - Corrupt payload → single Pantry pane.
 - Only root tabs are restored (never editor/detail stacks).
+
+---
+
+## Phase 17a — Wide max-width, card responsiveness & header theme toggle (M)
+
+**Goal:** make wide-screen proportions comfortable (~65–70%), eliminate squished cards/buttons when panes are pinned, and place a quick theme toggle in the top bar.
+
+**Scope**
+- `Workspace.tsx` + `Header.tsx`: cap wide-screen width to ~65–70% centered with a safe floor for multi-pane `320px` clamps:
+  - 1 pane: `lg:w-[70%] lg:max-w-4xl lg:mx-auto`
+  - 2–3 panes: `lg:w-[min(100%,max(70vw,980px))] lg:max-w-[1600px] lg:mx-auto`
+  - Add subtle `lg:border-x lg:border-border/60` framing and match `Header`'s inner container width.
+- Container-query breakpoints & card hardening (fixes squished cards when panes are pinned):
+  - `RecipesView.tsx`: raise grid breakpoints to `grid-cols-1 @[42rem]:grid-cols-2 @[64rem]:grid-cols-3`.
+  - `PantryView.tsx` & `EquipmentView.tsx`: raise grid breakpoints to `grid-cols-1 @[36rem]:grid-cols-2 @[56rem]:grid-cols-3`.
+  - `CategoryFilter.tsx`: raise chip breakpoints to `grid-cols-2 @[34rem]:grid-cols-3 @[52rem]:grid-cols-4`.
+  - `RecipeCard.tsx`: add `flex-wrap gap-2` to footer row, `flex-wrap` + `whitespace-nowrap` to action buttons, `min-w-0 truncate` on cuisine badge.
+  - `IngredientCard.tsx`: add `shrink-0` to stepper controls and status badges (`Out`/`Low`) so they never crush at `320px`.
+- `Header.tsx` + `App.tsx`: add a compact theme toggle button on the right side of the header (flips between resolved light/dark and persists via `onSaveSettings`, while Settings → Appearance keeps the full System/Light/Dark picker).
+
+**Acceptance**
+- At `1440×900` and `1920×1080`, wide content occupies ~65–70% centered (never stretched edge-to-edge).
+- Pinning 1 or 2 panes keeps `RecipeCard`, `IngredientCard`, and `CategoryFilter` buttons unsquished with zero horizontal overflow at `1024px`, `1280px`, and `1440px`.
+- Tapping the header theme toggle immediately flips light/dark and persists across reload; Settings → Appearance reflects the updated choice.
+
+---
+
+## Phase 17b — Standalone cooking-guide panes, paged CTA & timer end alert (M)
+
+**Goal:** let cooking guides spawn as independent panes on wide screens (supporting multiple simultaneous recipes), remove the duplicate CTA in paged mode, fix timer button contrast in light mode, and alert with sound when the kitchen timer finishes.
+
+**Scope**
+- Standalone Cooking Guide panes on `lg+` (`types.ts`, `useWorkspace.ts`, `Workspace.tsx`, `App.tsx`):
+  - Allow `PaneState.stack[0]` to be `{ kind: 'cooking-guide', recipeId }` (standalone guide pane).
+  - Add `OPEN_COOKING_GUIDE_PANE` action: focuses an existing guide pane for the same `recipeId`; otherwise spawns a new pinned pane (up to `MAX_PANES = 3`) so Recipes stays open and multiple recipes can be cooked side-by-side. At 3 panes, replaces the least-recently-focused non-Recipes pane (or LRF pane) with a toast.
+  - Persistence (`kukito_workspace_v1`) excludes transient cooking-guide panes so reload only restores tab-rooted panes (falling back to Pantry if none).
+  - Narrow `< lg` continues opening `CookingGuideModal`.
+- Single bottom CTA in paged mode (`CookingGuideContent.tsx`, `PagedSteps.tsx`):
+  - Make `CookingGuideContent`'s steps wrapper `flex-1 min-h-0 flex flex-col` for `paged` so `PagedSteps` fills the height and anchors its progress bar + prev/next + primary CTA flush at the bottom.
+  - Render the standalone `"Dish Finished! Deduct Ingredients"` footer only when `layout === 'list'`; in `paged` mode, `PagedSteps`'s own footer (`Mark done & next` → `Dish Finished! Deduct Ingredients` on the final step) replaces it.
+- Light-mode timer contrast (`CookingGuideContent.tsx`, `PagedSteps.tsx`):
+  - Give timer preset buttons (`+1m`, `+3m`, `+5m`, `+10m`, `+30s`), reset button, and close button explicit surface + border contrast (`bg-surface-sunken border border-border-strong text-foreground hover:bg-border`) so they remain clearly visible on `#fffdf9` light surfaces.
+  - Ensure `PagedSteps` progress bar track has visible contrast on light mode (`bg-border`).
+- Timer end notification with sound (`src/services/timerAlert.ts`, `CookingGuideContent.tsx`, `App.tsx`):
+  - Synthesize a pleasant multi-tone kitchen chime via Web Audio API (`AudioContext`) — zero dependencies, offline-ready, unlocked on timer-start user gesture.
+  - Add mute/unmute toggle on the timer widget (default unmuted) and use wall-clock `endsAt` countdown so background throttling doesn't drift the timer.
+  - On reaching `0` from a running timer: play chime (unless muted), trigger optional `navigator.vibrate`, show an unmistakable visual `"Time's up!"` banner/state on the timer card with `Dismiss` / `+1m`, and fire a toast (`"Timer finished for <recipe>!"`) via `App.tsx`.
+
+**Acceptance**
+- At `1280px`+, starting Cooking Mode on Recipe A spawns a separate pane alongside Recipes; starting Cooking Mode on Recipe B spawns a 3rd pane with independent step progress and timer.
+- Reloading does not restore transient cooking-guide panes.
+- Paged cooking guide shows only one bottom CTA/control bar (progress + prev/next + primary action), anchored at the bottom.
+- In light mode, all timer buttons (`+1m`, `+3m`, `+5m`, `+10m`, `+30s`, reset) and progress track are clearly visible.
+- Letting a timer hit `0` plays the synthesized chime (when unmuted), shows the `"Time's up!"` alert + toast, and can be dismissed or muted without errors.
 
 ---
 

@@ -9,7 +9,7 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-IMPLEMENTED — All phases (1–16) complete on `feature/ui-layout-enhancement`.
+PLANNING — Phase 17 (Post-implementation wide-screen & cooking-guide refinements: 17a & 17b).
 
 ## Completed phases
 
@@ -42,7 +42,8 @@ IMPLEMENTED — All phases (1–16) complete on `feature/ui-layout-enhancement`.
 
 ## Active
 
-None — ready for review / knowledge update.
+Phase 17a — Wide max-width, card responsiveness & header theme toggle (M)
+Phase 17b — Standalone cooking-guide panes, paged CTA & timer end alert (M)
 
 ## Decisions (confirmed with user, 2026-11-27)
 
@@ -112,9 +113,19 @@ None — ready for review / knowledge update.
 
 ### 6. Version tag (independent)
 
-- [ ] Settings shows the app version, sourced from `package.json`
-- [ ] Settings shows the build timestamp, locale-formatted and machine-readable
-- [ ] A stale installed PWA is identifiable from the displayed build time
+- [x] Settings shows the app version, sourced from `package.json`
+- [x] Settings shows the build timestamp, locale-formatted and machine-readable
+- [x] A stale installed PWA is identifiable from the displayed build time
+
+### 7. Phase 17 refinements (from user feedback, 2026-12-06)
+
+- [ ] Wide-screen content constrained to ~65–70% centered width (with safe floor for 3-pane clamps)
+- [ ] Recipe list and Pantry cards/buttons stay unsquished when 1–2 panes are pinned
+- [ ] On wide screens (`lg+`), Cooking Guide spawns its own separate pane so multiple recipes can be cooked simultaneously alongside the Recipes list
+- [ ] Paged cooking guide has a single bottom control bar (progress + prev/next + primary CTA replaces the duplicate bottom done CTA)
+- [ ] Timer buttons and progress track remain clearly visible in light mode
+- [ ] Header includes a quick theme toggle button in the top bar
+- [ ] Cooking guide timer end triggers a visual + audio notification (Web Audio API chime, mute toggle, toast)
 
 ## Phases
 
@@ -142,8 +153,10 @@ acceptance criteria live in `phases.md`.
 | 15a | Pane chrome + tab routing | M | 14 |
 | 15b | Dock detail/editor/guide + narrow fallback | M | 15a |
 | 16 | Resize + layout persistence | M | 15a |
+| 17a | Wide max-width, card responsiveness & header theme toggle | M | 16 |
+| 17b | Standalone cooking-guide panes, paged CTA & timer end alert | M | 16 |
 
-No phase is rated L: the previously "L" work is split at natural seams (12, 13, 15).
+No phase is rated L: the previously "L" work is split at natural seams (12, 13, 15, 17).
 Do not merge the halves.
 
 ## Artifacts
