@@ -21,6 +21,7 @@ import { Surface } from './types';
 export interface SurfaceHostProps {
   surface: Surface;
   onPopSurface?: () => void;
+  onCloseSurface?: () => void;
   pantry: PantryViewProps;
   equipment: EquipmentViewProps;
   ai: {
@@ -66,6 +67,7 @@ export interface SurfaceHostProps {
     onSaveRecipe: (recipe: Recipe) => void;
     onUpdateRecipe: (recipe: Recipe) => void;
     onFinishCooking: (recipe: Recipe) => void;
+    onTimerComplete?: (recipeTitle: string) => void;
   };
 }
 
@@ -76,6 +78,7 @@ export interface SurfaceHostProps {
 export const SurfaceHost: React.FC<SurfaceHostProps> = ({
   surface,
   onPopSurface,
+  onCloseSurface,
   pantry,
   equipment,
   ai,
@@ -165,9 +168,10 @@ export const SurfaceHost: React.FC<SurfaceHostProps> = ({
             layout={recipeSurfaces.cookingGuideLayout}
             onChangeLayout={recipeSurfaces.onChangeCookingGuideLayout}
             onFinishCooking={() => {
-              onPopSurface?.();
+              (onCloseSurface ?? onPopSurface)?.();
               recipeSurfaces.onFinishCooking(recipe);
             }}
+            onTimerComplete={recipeSurfaces.onTimerComplete}
           />
         </div>
       );

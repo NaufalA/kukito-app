@@ -244,12 +244,17 @@ export function App() {
       if (!recipes.some((r) => r.id === recipe.id)) {
         setEphemeralRecipes((prev) => ({ ...prev, [recipe.id]: recipe }));
       }
-      workspace.pushSurface({ kind: 'cooking-guide', recipeId: recipe.id });
+      workspace.openCookingGuidePane(recipe.id);
       return;
     }
     setSelectedRecipeDetail(null);
     setActiveCookingRecipe(recipe);
   };
+
+  const handleTimerComplete = useCallback((recipeTitle: string) => {
+    setToastMessage(`⏰ Timer finished for "${recipeTitle}"!`);
+    setTimeout(() => setToastMessage(null), 6000);
+  }, []);
 
   const handleSaveRecipe = (recipe: Recipe) => {
     if (!recipes.some((r) => r.id === recipe.id)) {
@@ -584,6 +589,7 @@ export function App() {
             setActiveCookingRecipe(null);
             setActiveDeductionRecipe(rec);
           },
+          onTimerComplete: handleTimerComplete,
         }}
       />
 
@@ -665,14 +671,15 @@ export function App() {
           }}
           onClose={() => {
             setActiveCookingRecipe(null);
-            if (narrowGuideSurface) workspace.popSurface(workspace.activePane.id);
+            if (narrowGuideSurface) workspace.closePane(workspace.activePane.id);
           }}
           onFinishCooking={() => {
             const recipeToDeduct = modalCookingRecipe;
             setActiveCookingRecipe(null);
-            if (narrowGuideSurface) workspace.popSurface(workspace.activePane.id);
+            if (narrowGuideSurface) workspace.closePane(workspace.activePane.id);
             setActiveDeductionRecipe(recipeToDeduct);
           }}
+          onTimerComplete={handleTimerComplete}
         />
       )}
 

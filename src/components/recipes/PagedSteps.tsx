@@ -164,16 +164,17 @@ return (
         </span>
         <span>{completedSteps.length} done</span>
       </div>
-      <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden mb-3">
+      <div className="h-1.5 rounded-full bg-border overflow-hidden mb-3">
         <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${progress}%` }} />
       </div>
 
       <div className="flex items-center gap-2">
         {total > 1 && (
           <button
+            type="button"
             onClick={() => goTo(currentStep - 1)}
             disabled={currentStep === 0}
-            className="p-2.5 rounded-xl bg-surface-raised text-foreground border border-border-strong disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all"
+            className="p-2.5 rounded-xl bg-surface-sunken text-foreground border border-border-strong hover:bg-border disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all"
             aria-label="Previous step"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -182,6 +183,7 @@ return (
 
         {isLast ? (
           <button
+            type="button"
             onClick={onFinishCooking}
             className="flex-1 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-md shadow-primary/20 flex items-center justify-center gap-2 active:scale-95"
           >
@@ -189,6 +191,7 @@ return (
           </button>
         ) : (
           <button
+            type="button"
             onClick={markDoneAndAdvance}
             className="flex-1 py-2.5 bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-md shadow-primary/20 flex items-center justify-center gap-1.5 active:scale-95"
           >
@@ -198,9 +201,10 @@ return (
 
         {total > 1 && (
           <button
+            type="button"
             onClick={() => goTo(currentStep + 1)}
             disabled={isLast}
-            className="p-2.5 rounded-xl bg-surface-raised text-foreground border border-border-strong disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all"
+            className="p-2.5 rounded-xl bg-surface-sunken text-foreground border border-border-strong hover:bg-border disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition-all"
             aria-label="Next step"
           >
             <ChevronRight className="w-4 h-4" />

@@ -27,9 +27,9 @@ export function getTopSurface(pane: PaneState): Surface {
   return pane.stack[pane.stack.length - 1] ?? { kind: 'tab', tab: 'pantry' };
 }
 
-export function getRootTab(pane: PaneState): TabType {
+export function getRootTab(pane: PaneState): TabType | null {
   const root = pane.stack[0];
-  return root && root.kind === 'tab' ? root.tab : 'pantry';
+  return root && root.kind === 'tab' ? root.tab : null;
 }
 
 const TAB_TITLES: Record<TabType, string> = {

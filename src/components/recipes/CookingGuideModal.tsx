@@ -9,6 +9,7 @@ interface CookingGuideModalProps {
   onChangeLayout: (layout: CookingGuideLayout) => void;
   onClose: () => void;
   onFinishCooking: () => void;
+  onTimerComplete?: (recipeTitle: string) => void;
 }
 
 /**
@@ -23,6 +24,7 @@ export const CookingGuideModal: React.FC<CookingGuideModalProps> = ({
   onChangeLayout,
   onClose,
   onFinishCooking,
+  onTimerComplete,
 }) => {
   if (!isOpen) return null;
 
@@ -37,6 +39,7 @@ export const CookingGuideModal: React.FC<CookingGuideModalProps> = ({
           onClose();
           onFinishCooking();
         }}
+        onTimerComplete={onTimerComplete}
       />
     </div>
   );

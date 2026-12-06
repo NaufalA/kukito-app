@@ -27,6 +27,7 @@ type WorkspaceAction =
   | { type: 'TOGGLE_PIN'; paneId: string }
   | { type: 'CLOSE_PANE'; paneId: string }
   | { type: 'PUSH_SURFACE'; surface: DockableSurface; paneId?: string }
+  | { type: 'OPEN_COOKING_GUIDE_PANE'; recipeId: string }
   | { type: 'POP_SURFACE'; paneId?: string }
   | { type: 'RESIZE_PANES'; widths: number[] }
   | { type: 'RESIZE_ADJACENT'; leftIndex: number; leftPct: number; rightPct: number }
@@ -264,6 +265,85 @@ function workspaceReducer(
       };
     }
 
+    case 'OPEN_COOKING_GUIDE_PANE': {
+      // Focus existing standalone or pushed cooking guide for the same recipe.
+      const existingGuide = state.panes.find((p) => {
+        const top = getTopSurface(p);
+        return top.kind === 'cooking-guide' && top.recipeId === action.recipeId;
+      });
+      if (existingGuide) {
+        return {
+          ...state,
+          activePaneId: existingGuide.id,
+          focusOrder: touchFocusOrder(state.focusOrder, existingGuide.id),
+        };
+      }
+
+      // If the active pane has a recipe-detail for this recipe pushed on top of
+      // Recipes, pop it so the recipe list remains visible beside the guide pane.
+      const cleanedPanes = state.panes.map((p) => {
+        if (p.id !== state.activePaneId || p.stack.length <= 1) return p;
+        const top = getTopSurface(p);
+        if (top.kind === 'recipe-detail' && top.recipeId === action.recipeId) {
+          return { ...p, stack: p.stack.slice(0, -1) };
+        }
+        return p;
+      });
+
+      const guideSurface: Surface = { kind: 'cooking-guide', recipeId: action.recipeId };
+
+      // Spawn a new pinned pane if under MAX_PANES so multiple recipes can cook side-by-side.
+      if (cleanedPanes.length < MAX_PANES) {
+        const newId = `pane-${state.nextPaneNum}`;
+        const nextPanes = distributeWidthsEvenly([
+          ...cleanedPanes,
+          {
+            id: newId,
+            stack: [guideSurface],
+            pinned: true,
+            widthPct: 0,
+          },
+        ]);
+        return {
+          ...state,
+          panes: nextPanes,
+          activePaneId: newId,
+          nextPaneNum: state.nextPaneNum + 1,
+          focusOrder: touchFocusOrder(state.focusOrder, newId),
+        };
+      }
+
+      // At MAX_PANES: prefer replacing an unpinned non-Recipes pane, else unpinned,
+      // else least-recently-focused non-Recipes pane, else least-recently-focused.
+      const unpinnedNonRecipes = cleanedPanes.find(
+        (p) => !p.pinned && getRootTab(p) !== 'recipes'
+      );
+      const anyUnpinned = cleanedPanes.find((p) => !p.pinned);
+      const lrfNonRecipesId = state.focusOrder.find((id) => {
+        const pane = cleanedPanes.find((p) => p.id === id);
+        return pane && getRootTab(pane) !== 'recipes';
+      });
+      const lrfAnyId =
+        state.focusOrder.find((id) => cleanedPanes.some((p) => p.id === id)) ??
+        cleanedPanes[0].id;
+
+      const targetId =
+        unpinnedNonRecipes?.id ?? anyUnpinned?.id ?? lrfNonRecipesId ?? lrfAnyId;
+      const allPinned = !anyUnpinned;
+
+      return {
+        ...state,
+        panes: cleanedPanes.map((p) =>
+          p.id === targetId ? { ...p, stack: [guideSurface], pinned: true } : p
+        ),
+        activePaneId: targetId,
+        focusOrder: touchFocusOrder(state.focusOrder, targetId),
+        allPinnedNoticeCount: allPinned
+          ? state.allPinnedNoticeCount + 1
+          : state.allPinnedNoticeCount,
+      };
+    }
+
     case 'POP_SURFACE': {
       const targetId = action.paneId ?? state.activePaneId;
       return {
@@ -316,20 +396,48 @@ function workspaceReducer(
 
     case 'CLEAR_RECIPE': {
       let changed = false;
-      const nextPanes = state.panes.map((p) => {
+      const surviving: PaneState[] = [];
+
+      for (const p of state.panes) {
         if (!p.stack.some((s) => surfaceReferencesRecipe(s, action.recipeId))) {
-          return p;
+          surviving.push(p);
+          continue;
         }
         changed = true;
-        return {
+        // Standalone cooking-guide pane for deleted recipe: drop if other panes exist.
+        if (getRootTab(p) === null && state.panes.length > 1) {
+          continue;
+        }
+        surviving.push({
           ...p,
           stack: [{ kind: 'tab' as const, tab: 'recipes' as TabType }],
-        };
-      });
+        });
+      }
+
       if (!changed) return state;
+      const finalPanes =
+        surviving.length > 0
+          ? normalizeWidths(surviving)
+          : [
+              {
+                id: state.panes[0].id,
+                stack: [{ kind: 'tab' as const, tab: 'recipes' as TabType }],
+                pinned: false,
+                widthPct: 100,
+              },
+            ];
+      const nextActiveId = finalPanes.some((p) => p.id === state.activePaneId)
+        ? state.activePaneId
+        : finalPanes[finalPanes.length - 1].id;
+      const nextFocusOrder = state.focusOrder.filter((id) =>
+        finalPanes.some((p) => p.id === id)
+      );
+
       return {
         ...state,
-        panes: nextPanes,
+        panes: finalPanes,
+        activePaneId: nextActiveId,
+        focusOrder: nextFocusOrder.length > 0 ? nextFocusOrder : [nextActiveId],
       };
     }
 
@@ -354,17 +462,26 @@ export function useWorkspace() {
   );
 
   // Persist `{ rootTab, pinned, widthPct }[]` + activeIndex under `kukito_workspace_v1`
-  // (debounced). Transient stacks are stripped so only root tabs restore on reload.
+  // (debounced). Standalone cooking-guide panes and transient stacks are excluded
+  // so reloads only restore root tabs.
   const persistedPayloadKey = useMemo(() => {
-    const activeIndex = Math.max(
-      0,
-      internal.panes.findIndex((p) => p.id === internal.activePaneId)
+    const tabPanes = internal.panes.filter((p) => getRootTab(p) !== null);
+    if (tabPanes.length === 0) {
+      return JSON.stringify({
+        version: 1 as const,
+        activeIndex: 0,
+        panes: [{ rootTab: 'pantry' as TabType, pinned: false, widthPct: 100 }],
+      });
+    }
+    const normalizedTabPanes = normalizeWidths(tabPanes);
+    const activeTabIdx = normalizedTabPanes.findIndex(
+      (p) => p.id === internal.activePaneId
     );
     return JSON.stringify({
       version: 1 as const,
-      activeIndex,
-      panes: internal.panes.map((p) => ({
-        rootTab: getRootTab(p),
+      activeIndex: activeTabIdx >= 0 ? activeTabIdx : 0,
+      panes: normalizedTabPanes.map((p) => ({
+        rootTab: getRootTab(p) as TabType,
         pinned: p.pinned,
         widthPct: Number(p.widthPct.toFixed(3)),
       })),
@@ -385,7 +502,9 @@ export function useWorkspace() {
   const activePane =
     state.panes.find((p) => p.id === state.activePaneId) ?? state.panes[0];
   const activeSurface: Surface = getTopSurface(activePane);
-  const activeTab: TabType = getRootTab(activePane);
+  const firstTabPane = state.panes.find((p) => getRootTab(p) !== null);
+  const activeTab: TabType =
+    getRootTab(activePane) ?? (firstTabPane ? getRootTab(firstTabPane) : null) ?? 'recipes';
 
   const navigateTab = useCallback((tab: TabType) => {
     dispatch({ type: 'NAVIGATE_TAB', tab });
@@ -405,6 +524,10 @@ export function useWorkspace() {
 
   const pushSurface = useCallback((surface: DockableSurface, paneId?: string) => {
     dispatch({ type: 'PUSH_SURFACE', surface, paneId });
+  }, []);
+
+  const openCookingGuidePane = useCallback((recipeId: string) => {
+    dispatch({ type: 'OPEN_COOKING_GUIDE_PANE', recipeId });
   }, []);
 
   const popSurface = useCallback((paneId?: string) => {
@@ -445,6 +568,7 @@ export function useWorkspace() {
     togglePin,
     closePane,
     pushSurface,
+    openCookingGuidePane,
     popSurface,
     resizePanes,
     resizeAdjacent,

@@ -5,7 +5,8 @@ import { ResizeHandle, RESIZE_HANDLE_PX } from './ResizeHandle';
 import { SurfaceHost, SurfaceHostProps } from './SurfaceHost';
 import { WorkspaceState, getRootTab } from './types';
 
-export interface WorkspaceProps extends Omit<SurfaceHostProps, 'surface' | 'onPopSurface'> {
+export interface WorkspaceProps
+  extends Omit<SurfaceHostProps, 'surface' | 'onPopSurface' | 'onCloseSurface'> {
   state: WorkspaceState;
   isWide: boolean;
   resolveRecipe?: (recipeId: string) => Recipe | undefined;
@@ -46,12 +47,13 @@ export const Workspace: React.FC<WorkspaceProps> = ({
   if (!isWide) {
     // Below `lg`, render only the active pane's root tab with no pin/pane chrome.
     // Non-tab surfaces pushed on wide screens fall back to modals in `App.tsx`.
-    const rootSurface = { kind: 'tab' as const, tab: getRootTab(activePane) };
+    const rootSurface = { kind: 'tab' as const, tab: getRootTab(activePane) ?? 'recipes' };
     return (
       <main className="flex-1 min-h-0 overflow-y-auto w-full max-w-md mx-auto px-4 @container">
         <SurfaceHost
           surface={rootSurface}
           onPopSurface={() => onPopSurface(activePane.id)}
+          onCloseSurface={() => onClosePane(activePane.id)}
           {...hostProps}
         />
       </main>

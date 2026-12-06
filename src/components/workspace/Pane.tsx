@@ -60,6 +60,7 @@ export const Pane: React.FC<PaneProps> = ({
         <SurfaceHost
           surface={topSurface}
           onPopSurface={() => onPop(pane.id)}
+          onCloseSurface={() => onClose(pane.id)}
           {...hostProps}
         />
       </div>
