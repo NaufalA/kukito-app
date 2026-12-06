@@ -113,7 +113,7 @@ return (
           <section
             key={idx}
             aria-hidden={idx !== currentStep}
-            className="min-w-full snap-center flex flex-col justify-center overflow-y-auto px-1 py-4"
+            className="min-w-full snap-center flex flex-col justify-start overflow-y-auto px-1 py-4"
           >
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-bold text-primary-text bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full">

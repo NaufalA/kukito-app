@@ -1,26 +1,54 @@
 import React from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import { ThemePreference } from '../../types';
 
 interface HeaderProps {
   ingredientCount: number;
   equipmentCount: number;
-  resolvedTheme: 'light' | 'dark';
-  onToggleTheme: () => void;
+  theme: ThemePreference;
+  onCycleTheme: () => void;
   paneCount?: number;
 }
+
+const THEME_META: Record<
+  ThemePreference,
+  {
+    label: string;
+    nextLabel: string;
+    icon: React.ComponentType<{ className?: string }>;
+    iconClass: string;
+  }
+> = {
+  system: {
+    label: 'System',
+    nextLabel: 'Light',
+    icon: Monitor,
+    iconClass: 'w-4 h-4 text-foreground',
+  },
+  light: {
+    label: 'Light',
+    nextLabel: 'Dark',
+    icon: Sun,
+    iconClass: 'w-4 h-4 text-primary-text',
+  },
+  dark: {
+    label: 'Dark',
+    nextLabel: 'System',
+    icon: Moon,
+    iconClass: 'w-4 h-4 text-primary-text',
+  },
+};
 
 export const Header: React.FC<HeaderProps> = ({
   ingredientCount,
   equipmentCount,
-  resolvedTheme,
-  onToggleTheme,
+  theme,
+  onCycleTheme,
   paneCount = 1,
 }) => {
-  const isDark = resolvedTheme === 'dark';
+  const { label, nextLabel, icon: ThemeIcon, iconClass } = THEME_META[theme];
   const wideWidthClass =
-    paneCount <= 1
-      ? 'lg:w-[70%] lg:max-w-4xl'
-      : 'lg:w-[min(100%,max(70vw,980px))] lg:max-w-[1600px]';
+    paneCount <= 1 ? 'lg:w-[70%] lg:max-w-4xl' : 'lg:w-full lg:max-w-none';
 
   return (
     <header className="sticky top-0 z-30 bg-surface/95 border-b border-border/80 px-4 py-3 backdrop-blur-none">
@@ -41,12 +69,12 @@ export const Header: React.FC<HeaderProps> = ({
 
         <button
           type="button"
-          onClick={onToggleTheme}
-          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-          title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          onClick={onCycleTheme}
+          aria-label={`Theme: ${label}. Switch to ${nextLabel}`}
+          title={`Theme: ${label} (click for ${nextLabel})`}
           className="p-2 rounded-xl bg-surface-sunken border border-border-strong text-foreground hover:bg-border transition-all active:scale-95 shrink-0"
         >
-          {isDark ? <Sun className="w-4 h-4 text-primary-text" /> : <Moon className="w-4 h-4 text-foreground" />}
+          <ThemeIcon className={iconClass} />
         </button>
       </div>
     </header>

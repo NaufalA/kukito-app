@@ -69,14 +69,14 @@ export const Workspace: React.FC<WorkspaceProps> = ({
 
   const wideWidthClass =
     state.panes.length === 1
-      ? 'w-[70%] max-w-4xl'
-      : 'w-[min(100%,max(70vw,980px))] max-w-[1600px]';
+      ? 'w-[70%] max-w-4xl mx-auto border-x border-border/60'
+      : 'w-full';
 
   return (
     <main
       ref={gridRef}
       data-workspace-wide="true"
-      className={`flex-1 min-h-0 ${wideWidthClass} mx-auto border-x border-border/60 grid overflow-hidden`}
+      className={`flex-1 min-h-0 ${wideWidthClass} grid overflow-hidden`}
       style={{ gridTemplateColumns: gridColumns }}
     >
       {state.panes.map((pane, idx) => (
