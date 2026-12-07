@@ -1,4 +1,48 @@
-import { Ingredient, Equipment, Recipe, DeductionRecord, ChatMessage, UserSettings } from '../types';
+import {
+  Ingredient,
+  Equipment,
+  Recipe,
+  DeductionRecord,
+  ChatMessage,
+  UserSettings,
+  MIN_WORKSPACE_PANES,
+  MAX_WORKSPACE_PANES,
+  DEFAULT_WORKSPACE_PANES,
+} from '../types';
+
+export type WorkspaceRootTab = 'pantry' | 'equipment' | 'ai' | 'recipes' | 'settings';
+
+export interface PersistedWorkspacePane {
+  rootTab: WorkspaceRootTab;
+  pinned: boolean;
+  widthPct: number;
+}
+
+export interface PersistedWorkspaceLayout {
+  version: 1;
+  activeIndex: number;
+  panes: PersistedWorkspacePane[];
+}
+
+const VALID_WORKSPACE_TABS = new Set<WorkspaceRootTab>([
+  'pantry',
+  'equipment',
+  'ai',
+  'recipes',
+  'settings',
+]);
+
+function clampMaxPanes(value: unknown): number {
+  if (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= MIN_WORKSPACE_PANES &&
+    value <= MAX_WORKSPACE_PANES
+  ) {
+    return value;
+  }
+  return DEFAULT_WORKSPACE_PANES;
+}
 
 const STORAGE_KEYS = {
   INGREDIENTS: 'kukito_ingredients_v1',
@@ -7,6 +51,7 @@ const STORAGE_KEYS = {
   CHAT: 'kukito_chat_v1',
   SETTINGS: 'kukito_settings_v1',
   DEDUCTION_HISTORY: 'kukito_deductions_v1',
+  WORKSPACE: 'kukito_workspace_v1',
 };
 
 export const ONBOARDING_STAPLES: Omit<Ingredient, 'id'>[] = [
@@ -87,15 +132,64 @@ export const storageService = {
 
   getSettings(): UserSettings {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+    // No record at all: fresh install. Default the guide to paged and the
+    // theme to 'system' (follows the OS).
     if (!raw) {
       return {
         geminiApiKey: '',
         geminiModel: 'gemini-2.5-flash',
         hasCompletedOnboarding: false,
-        theme: 'dark',
+        theme: 'system',
+        cookingGuideLayout: 'paged',
+        maxPanes: DEFAULT_WORKSPACE_PANES,
       };
     }
-    return JSON.parse(raw);
+
+    let parsed: Partial<UserSettings>;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return {
+        geminiApiKey: '',
+        geminiModel: 'gemini-2.5-flash',
+        hasCompletedOnboarding: false,
+        theme: 'system',
+        cookingGuideLayout: 'list',
+        maxPanes: DEFAULT_WORKSPACE_PANES,
+      };
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      return {
+        geminiApiKey: '',
+        geminiModel: 'gemini-2.5-flash',
+        hasCompletedOnboarding: false,
+        theme: 'system',
+        cookingGuideLayout: 'list',
+        maxPanes: DEFAULT_WORKSPACE_PANES,
+      };
+    }
+
+    // Merge over defaults so records written before these fields existed do not
+    // yield `undefined`. Validate theme; fall back to 'system' for anything else.
+    const theme: UserSettings['theme'] =
+      parsed.theme === 'system' || parsed.theme === 'light' || parsed.theme === 'dark'
+        ? parsed.theme
+        : 'system';
+    const cookingGuideLayout: UserSettings['cookingGuideLayout'] =
+      parsed.cookingGuideLayout === 'paged' || parsed.cookingGuideLayout === 'list'
+        ? parsed.cookingGuideLayout
+        : 'list';
+    const maxPanes = clampMaxPanes(parsed.maxPanes);
+
+    return {
+      geminiApiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+      hasCompletedOnboarding: false,
+      ...parsed,
+      theme,
+      cookingGuideLayout,
+      maxPanes,
+    };
   },
 
   setSettings(settings: UserSettings): void {
@@ -123,5 +217,82 @@ export const storageService = {
     const [removed, ...rest] = records;
     localStorage.setItem(STORAGE_KEYS.DEDUCTION_HISTORY, JSON.stringify(rest));
     return removed;
+  },
+
+  getWorkspaceLayout(maxPanes: number = MAX_WORKSPACE_PANES): PersistedWorkspaceLayout | null {
+    const limit = clampMaxPanes(maxPanes);
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.WORKSPACE);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        parsed.version !== 1 ||
+        !Array.isArray(parsed.panes)
+      ) {
+        return null;
+      }
+
+      const seenTabs = new Set<WorkspaceRootTab>();
+      const validPanes: PersistedWorkspacePane[] = [];
+
+      for (const entry of parsed.panes) {
+        if (validPanes.length >= limit) break;
+        if (!entry || typeof entry !== 'object') continue;
+        const tab = entry.rootTab as WorkspaceRootTab;
+        if (!VALID_WORKSPACE_TABS.has(tab) || seenTabs.has(tab)) continue;
+        seenTabs.add(tab);
+
+        const rawWidth =
+          typeof entry.widthPct === 'number' &&
+          Number.isFinite(entry.widthPct) &&
+          entry.widthPct > 0
+            ? entry.widthPct
+            : 0;
+
+        validPanes.push({
+          rootTab: tab,
+          pinned: Boolean(entry.pinned),
+          widthPct: rawWidth,
+        });
+      }
+
+      if (validPanes.length === 0) return null;
+
+      // Renormalize widths to sum to 100; fall back to equal shares if any width was invalid.
+      const hasInvalidWidth = validPanes.some((p) => p.widthPct <= 0);
+      const total = hasInvalidWidth
+        ? 0
+        : validPanes.reduce((sum, p) => sum + p.widthPct, 0);
+      const normalizedPanes = validPanes.map((p) => ({
+        ...p,
+        widthPct: total > 0 ? (p.widthPct / total) * 100 : 100 / validPanes.length,
+      }));
+
+      const rawActive =
+        typeof parsed.activeIndex === 'number' && Number.isInteger(parsed.activeIndex)
+          ? parsed.activeIndex
+          : 0;
+      const activeIndex = Math.min(Math.max(rawActive, 0), normalizedPanes.length - 1);
+
+      return {
+        version: 1,
+        activeIndex,
+        panes: normalizedPanes,
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  setWorkspaceLayout(layout: PersistedWorkspaceLayout): void {
+    try {
+      localStorage.setItem(STORAGE_KEYS.WORKSPACE, JSON.stringify(layout));
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.warn('Failed to persist workspace layout:', err);
+      }
+    }
   },
 };

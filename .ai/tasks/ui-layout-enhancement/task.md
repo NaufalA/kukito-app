@@ -9,10 +9,42 @@ AI chat composer, and a semantic color-token system with light/dark/system theme
 
 ## Status
 
-REPLANNED (2026-11-30). The all-at-once implementation was abandoned after two
-exhausted usage limits; uncommitted work is preserved in `stash@{0}` and the
-`feature/ui-layout-enhancement` branch no longer exists. Execution is now split into
-19 independently shippable phases ordered **XS → M** (see `phases.md`).
+IMPLEMENTED — All phases (1–17b) complete on `feature/ui-layout-enhancement`.
+
+## Completed phases
+
+- Phase 1 — Version tag in Settings (XS): DONE
+- Phase 2 — Chrome cleanup (XS): DONE
+- Phase 3 — Pantry filter chips + `no-scrollbar` (XS): DONE
+  - Refined: chips use a 2-column grid (`grid-cols-2`) instead of flex-wrap; all 9 categories + counts preserved.
+  - Refined: chip content uses justify-between so icon+label sit left and count sits right.
+  - Refined: removed `whitespace-nowrap` so labels wrap instead of overflowing at 320px (verified via Playwright).
+- Phase 4 — Manifest orientation + viewport + input sizing (S): DONE
+  - Deviation: chat textarea uses `text-sm` (14px) for visual consistency with rest of UI instead of `text-base` (16px). Pantry search input remains `text-base` per Phase 4 requirement. This is a deliberate visual tradeoff.
+- Phase 5 — App shell + chat composer fix (S): DONE
+- Phase 5 refinement — AI chat composer polish (text-sm, bottom padding, auto-expanding textarea): DONE
+- Phase 5 refinement 2 — remove persistent chat textarea scrollbar (overflow-y-hidden): DONE
+- Phase 6 — Theme foundation (S): DONE
+- Phase 7 — Theme migration A: shell + pantry + equipment (M): DONE
+- Phase 8 — Theme migration B: recipes + modals (M): DONE
+- Phase 9 — Theme migration C: AI + settings + onboarding (M): DONE
+- Phase 10 — Light palette + system default + Appearance (M): DONE
+- Phase 11 — Cooking guide: `ListSteps` extraction + setting field (S): DONE
+- Phase 12a — Cooking guide: `PagedSteps` (M): DONE
+- Phase 12b — Cooking guide: switcher + Settings + default rule (S): DONE
+- Phase 13a — Extract `RecipeDetailContent` (S): DONE
+- Phase 13b — Extract `RecipeEditorContent` (S): DONE
+- Polish fixes — Light-theme foreground text, sticky Recipes header, Cooking Guide close button & paged chip gap, screen bottom padding, inline AI nav item: DONE
+- Phase 14 — Workspace foundation (state, single-pane host) (M): DONE
+- Phase 15a — Pane chrome + tab routing (M): DONE
+- Phase 15b — Dock detail/editor/guide + narrow fallback (M): DONE
+- Phase 16 — Resize + layout persistence (M): DONE
+- Phase 17a — Wide max-width, card responsiveness & header theme toggle (M): DONE
+- Phase 17b — Standalone cooking-guide panes, paged CTA & timer end alert (M): DONE
+
+## Active
+
+None — ready for review / knowledge update.
 
 ## Decisions (confirmed with user, 2026-11-27)
 
@@ -38,15 +70,15 @@ exhausted usage limits; uncommitted work is preserved in `stash@{0}` and the
 
 ### 1. Dockable workspace (lg+)
 
-- [ ] Up to 3 panes, each with a header (title, pin, close)
-- [ ] Any navigation-level surface can dock: Pantry, Equipment, AI Chef, Recipes,
+- [x] Up to 3 panes, each with a header (title, pin, close)
+- [x] Any navigation-level surface can dock: Pantry, Equipment, AI Chef, Recipes,
       Settings, recipe detail, recipe editor, cooking guide
-- [ ] Bottom nav navigates the active unpinned pane; pinned panes are not replaced
-- [ ] Opening a detail/editor/guide pushes into the focused pane on lg; stays a
+- [x] Bottom nav navigates the active unpinned pane; pinned panes are not replaced
+- [x] Opening a detail/editor/guide pushes into the focused pane on lg; stays a
       modal below lg (current behavior preserved)
-- [ ] Drag divider resizes adjacent panes; min width enforced; keyboard-resizable
-- [ ] Pane widths + pinned tabs persist across reload; transient stacks do not
-- [ ] Below `lg`: single pane, no pin controls, current modal behavior unchanged
+- [x] Drag divider resizes adjacent panes; min width enforced; keyboard-resizable
+- [x] Pane widths + pinned tabs persist across reload; transient stacks do not
+- [x] Below `lg`: single pane, no pin controls, current modal behavior unchanged
 
 ### 2. Cooking guide layout modes
 
@@ -82,9 +114,19 @@ exhausted usage limits; uncommitted work is preserved in `stash@{0}` and the
 
 ### 6. Version tag (independent)
 
-- [ ] Settings shows the app version, sourced from `package.json`
-- [ ] Settings shows the build timestamp, locale-formatted and machine-readable
-- [ ] A stale installed PWA is identifiable from the displayed build time
+- [x] Settings shows the app version, sourced from `package.json`
+- [x] Settings shows the build timestamp, locale-formatted and machine-readable
+- [x] A stale installed PWA is identifiable from the displayed build time
+
+### 7. Phase 17 refinements (from user feedback, 2026-12-06)
+
+- [x] Wide-screen content constrained to ~65–70% centered width (with safe floor for 3-pane clamps)
+- [x] Recipe list and Pantry cards/buttons stay unsquished when 1–2 panes are pinned
+- [x] On wide screens (`lg+`), Cooking Guide spawns its own separate pane so multiple recipes can be cooked simultaneously alongside the Recipes list
+- [x] Paged cooking guide has a single bottom control bar (progress + prev/next + primary CTA replaces the duplicate bottom done CTA)
+- [x] Timer buttons and progress track remain clearly visible in light mode
+- [x] Header includes a quick theme toggle button in the top bar
+- [x] Cooking guide timer end triggers a visual + audio notification (Web Audio API chime, mute toggle, toast)
 
 ## Phases
 
@@ -112,8 +154,10 @@ acceptance criteria live in `phases.md`.
 | 15a | Pane chrome + tab routing | M | 14 |
 | 15b | Dock detail/editor/guide + narrow fallback | M | 15a |
 | 16 | Resize + layout persistence | M | 15a |
+| 17a | Wide max-width, card responsiveness & header theme toggle | M | 16 |
+| 17b | Standalone cooking-guide panes, paged CTA & timer end alert | M | 16 |
 
-No phase is rated L: the previously "L" work is split at natural seams (12, 13, 15).
+No phase is rated L: the previously "L" work is split at natural seams (12, 13, 15, 17).
 Do not merge the halves.
 
 ## Artifacts

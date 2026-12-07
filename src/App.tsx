@@ -1,26 +1,22 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, Filter, Sparkles, BookOpen, Refrigerator, Wrench } from 'lucide-react';
 import { Ingredient, Equipment, Recipe, DeductionItem, ChatMessage, UserSettings } from './types';
 import { storageService } from './services/storage';
 import { ImportedData } from './services/export';
 import { parseRecipeShare, shareRecipe, addSharedRecipeToCollection } from './services/recipeShare';
 import { Header } from './components/common/Header';
-import { BottomNav, TabType } from './components/common/BottomNav';
+import { BottomNav } from './components/common/BottomNav';
 import { Toast } from './components/common/Toast';
 import { OnboardingModal } from './components/onboarding/OnboardingModal';
-import { CategoryFilter } from './components/pantry/CategoryFilter';
-import { IngredientCard } from './components/pantry/IngredientCard';
 import { IngredientModal } from './components/pantry/IngredientModal';
-import { EquipmentCard } from './components/equipment/EquipmentCard';
 import { EquipmentModal } from './components/equipment/EquipmentModal';
-import { RecipeCard } from './components/recipes/RecipeCard';
 import { RecipeDetailModal } from './components/recipes/RecipeDetailModal';
 import { RecipeShareModal } from './components/recipes/RecipeShareModal';
 import { CookingGuideModal } from './components/recipes/CookingGuideModal';
 import { DeductionModal } from './components/recipes/DeductionModal';
 import { RecipeModal } from './components/recipes/RecipeModal';
-import { ChatInterface } from './components/ai/ChatInterface';
-import { SettingsView } from './components/settings/SettingsView';
+import { Workspace } from './components/workspace/Workspace';
+import { useWorkspace } from './components/workspace/useWorkspace';
+import { useMediaQuery } from './hooks/useMediaQuery';
 import { initiateGemini } from './services/gemini';
 
 // launchQueue.setConsumer() may only take one consumer; StrictMode runs effects
@@ -28,12 +24,13 @@ import { initiateGemini } from './services/gemini';
 let launchQueueConsumerRegistered = false;
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabType>('pantry');
+  const [settings, setSettings] = useState<UserSettings>(() => storageService.getSettings());
+  const workspace = useWorkspace(settings.maxPanes);
+  const isWide = useMediaQuery('(min-width: 1024px)');
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [settings, setSettings] = useState<UserSettings>(storageService.getSettings());
 
   // Search & Filter States
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -50,6 +47,8 @@ export function App() {
   const [activeDeductionRecipe, setActiveDeductionRecipe] = useState<Recipe | null>(null);
   const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
   const [recipeToEdit, setRecipeToEdit] = useState<Recipe | null>(null);
+  // Holds unsaved AI-generated recipes opened in a docked wide-screen pane
+  const [ephemeralRecipes, setEphemeralRecipes] = useState<Record<string, Recipe>>({});
 
   // Incoming shared recipe (file handler launch or Settings → Import picker)
   const [pendingRecipeShare, setPendingRecipeShare] = useState<{
@@ -81,6 +80,59 @@ export function App() {
       initiateGemini(currentSettings.geminiApiKey);
     }
   }, []);
+
+  // Apply the resolved theme: `data-theme` on <html> and <meta name="theme-color">.
+  // In 'system' mode we also listen to the OS color-scheme media query.
+  useEffect(() => {
+    var systemDark =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var dark =
+      settings.theme === 'dark' || (settings.theme === 'system' && systemDark);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', dark ? '#0b0f19' : '#faf6f0');
+    }
+
+    if (settings.theme !== 'system') {
+      return;
+    }
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    var handleChange = function () {
+      var dark2 =
+        settings.theme === 'system' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = dark2 ? 'dark' : 'light';
+      var meta2 = document.querySelector('meta[name="theme-color"]');
+      if (meta2) {
+        meta2.setAttribute('content', dark2 ? '#0b0f19' : '#faf6f0');
+      }
+    };
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return function () {
+        mediaQuery.removeEventListener('change', handleChange);
+      };
+    }
+    mediaQuery.addListener(handleChange);
+    return function () {
+      mediaQuery.removeListener(handleChange);
+    };
+  }, [settings.theme]);
+
+  // Toast when navigating with all 3 panes pinned (replaces least-recently-focused pane).
+  useEffect(() => {
+    if (workspace.allPinnedNoticeCount === 0) return;
+    setToastMessage('All panes are pinned — replaced least recently used pane.');
+    const timer = setTimeout(() => setToastMessage(null), 3000);
+    return () => clearTimeout(timer);
+  }, [workspace.allPinnedNoticeCount]);
 
   // Save changes
   const updateIngredients = (newItems: Ingredient[]) => {
@@ -139,26 +191,69 @@ export function App() {
     updateEquipment(equipment.filter((e) => e.id !== id));
   };
 
+  const resolveRecipe = useCallback(
+    (recipeId: string) => recipes.find((r) => r.id === recipeId) ?? ephemeralRecipes[recipeId],
+    [recipes, ephemeralRecipes]
+  );
+
   // Recipe Handlers
   const handleDeleteRecipe = (recipeId: string) => {
     const recipe = recipes.find((r) => r.id === recipeId);
     if (recipe && window.confirm(`Delete "${recipe.title}"?`)) {
       updateRecipes(recipes.filter((r) => r.id !== recipeId));
+      workspace.clearRecipe(recipeId);
       setToastMessage(`"${recipe.title}" deleted from collection.`);
       setTimeout(() => setToastMessage(null), 3000);
     }
     setSelectedRecipeDetail(null);
   };
 
+  const handleOpenRecipeDetail = (recipe: Recipe, hideActions = false) => {
+    if (isWide) {
+      if (!recipes.some((r) => r.id === recipe.id)) {
+        setEphemeralRecipes((prev) => ({ ...prev, [recipe.id]: recipe }));
+      }
+      workspace.pushSurface({ kind: 'recipe-detail', recipeId: recipe.id, hideActions });
+      return;
+    }
+    setRecipeDetailHideActions(hideActions);
+    setSelectedRecipeDetail(recipe);
+  };
+
   const handleOpenRecipeCreate = () => {
+    if (isWide) {
+      workspace.pushSurface({ kind: 'recipe-editor', recipeId: null });
+      return;
+    }
     setRecipeToEdit(null);
     setIsRecipeModalOpen(true);
   };
 
   const handleOpenRecipeEdit = (recipe: Recipe) => {
+    if (isWide) {
+      workspace.pushSurface({ kind: 'recipe-editor', recipeId: recipe.id });
+      return;
+    }
     setRecipeToEdit(recipe);
     setIsRecipeModalOpen(true);
   };
+
+  const handleStartCooking = (recipe: Recipe) => {
+    if (isWide) {
+      if (!recipes.some((r) => r.id === recipe.id)) {
+        setEphemeralRecipes((prev) => ({ ...prev, [recipe.id]: recipe }));
+      }
+      workspace.openCookingGuidePane(recipe.id);
+      return;
+    }
+    setSelectedRecipeDetail(null);
+    setActiveCookingRecipe(recipe);
+  };
+
+  const handleTimerComplete = useCallback((recipeTitle: string) => {
+    setToastMessage(`⏰ Timer finished for "${recipeTitle}"!`);
+    setTimeout(() => setToastMessage(null), 6000);
+  }, []);
 
   const handleSaveRecipe = (recipe: Recipe) => {
     if (!recipes.some((r) => r.id === recipe.id)) {
@@ -308,26 +403,55 @@ export function App() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Filtered ingredients
-  const filteredIngredients = ingredients.filter((ing) => {
-    const matchesCategory = selectedCategory === 'all' || ing.category === selectedCategory;
-    const matchesSearch = ing.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // Below `lg`, route any pushed non-tab surface on the active pane through
+  // the existing modals so resizing from wide to narrow never loses context.
+  const narrowDetailSurface =
+    !isWide && workspace.activeSurface.kind === 'recipe-detail'
+      ? workspace.activeSurface
+      : null;
+  const modalRecipeDetail =
+    selectedRecipeDetail ??
+    (narrowDetailSurface ? resolveRecipe(narrowDetailSurface.recipeId) ?? null : null);
+  const modalRecipeDetailHideActions = selectedRecipeDetail
+    ? recipeDetailHideActions
+    : Boolean(narrowDetailSurface?.hideActions);
 
-  const categoryCounts = ingredients.reduce((acc, curr) => {
-    acc[curr.category] = (acc[curr.category] || 0) + 1;
-    acc['all'] = (acc['all'] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
+  const narrowGuideSurface =
+    !isWide && workspace.activeSurface.kind === 'cooking-guide'
+      ? workspace.activeSurface
+      : null;
+  const modalCookingRecipe =
+    activeCookingRecipe ??
+    (narrowGuideSurface ? resolveRecipe(narrowGuideSurface.recipeId) ?? null : null);
+
+  const narrowEditorSurface =
+    !isWide && workspace.activeSurface.kind === 'recipe-editor'
+      ? workspace.activeSurface
+      : null;
+  const modalRecipeEditorOpen = isRecipeModalOpen || Boolean(narrowEditorSurface);
+  const modalRecipeToEdit = isRecipeModalOpen
+    ? recipeToEdit
+    : narrowEditorSurface?.recipeId
+      ? resolveRecipe(narrowEditorSurface.recipeId) ?? null
+      : null;
+
+  const handleCycleHeaderTheme = () => {
+    const order: UserSettings['theme'][] = ['system', 'light', 'dark'];
+    const nextTheme = order[(order.indexOf(settings.theme) + 1) % order.length];
+    const nextSettings = { ...settings, theme: nextTheme };
+    setSettings(nextSettings);
+    storageService.setSettings(nextSettings);
+  };
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 pb-20">
+    <div className="flex h-dvh flex-col bg-background text-foreground">
       {/* App Header */}
       <Header
         ingredientCount={ingredients.filter((i) => i.quantity > 0).length}
         equipmentCount={equipment.filter((e) => e.isAvailable).length}
-        onOpenSettings={() => setActiveTab('settings')}
+        theme={settings.theme}
+        onCycleTheme={handleCycleHeaderTheme}
+        paneCount={workspace.state.panes.length}
       />
 
       {/* Floating Undo Toast */}
@@ -339,218 +463,138 @@ export function App() {
         />
       )}
 
-      {/* Main Container */}
-      <main className="max-w-md mx-auto px-4 pt-4">
-        {/* TAB 1: PANTRY */}
-        {activeTab === 'pantry' && (
-          <div className="space-y-3.5">
-            {/* Search & Add Bar */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search pantry items..."
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-orange-500 placeholder:text-slate-500"
-                />
-              </div>
-
-              <button
-                onClick={() => {
-                  setEditingIngredient(null);
-                  setIsIngredientModalOpen(true);
-                }}
-                className="flex items-center gap-1 px-3 py-2 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-600/20 active:scale-95 shrink-0"
-              >
-                <Plus className="w-4 h-4" /> Add Item
-              </button>
-            </div>
-
-            {/* Category Filter Pills */}
-            <CategoryFilter
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              categoryCounts={categoryCounts}
-            />
-
-            {/* Ingredients List */}
-            {filteredIngredients.length === 0 ? (
-              <div className="text-center py-12 px-4 bg-slate-900/50 border border-slate-800/80 rounded-2xl">
-                <Refrigerator className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-                <h3 className="text-sm font-bold text-slate-300">No ingredients found</h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                  Add items to your pantry or tap the + Add Item button above!
-                </p>
-                <button
-                  onClick={() => setIsOnboardingOpen(true)}
-                  className="mt-4 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-orange-400 rounded-xl text-xs font-semibold border border-slate-700 active:scale-95"
-                >
-                  Run Starter Checklist 🤌
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {filteredIngredients.map((item) => (
-                  <IngredientCard
-                    key={item.id}
-                    ingredient={item}
-                    onUpdateQuantity={handleQuantityDelta}
-                    onEdit={(ing) => {
-                      setEditingIngredient(ing);
-                      setIsIngredientModalOpen(true);
-                    }}
-                    onDelete={handleDeleteIngredient}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* TAB 2: EQUIPMENT */}
-        {activeTab === 'equipment' && (
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-white">Kitchen Tools & Appliances</h2>
-                <p className="text-[11px] text-slate-400">Toggle what's clean and ready to cook with.</p>
-              </div>
-
-              <button
-                onClick={() => setIsEquipmentModalOpen(true)}
-                className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-600/20 active:scale-95"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add Tool
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              {equipment.map((tool) => (
-                <EquipmentCard
-                  key={tool.id}
-                  equipment={tool}
-                  onToggle={handleToggleEquipment}
-                  onDelete={handleDeleteEquipment}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: AI CHEF CHAT */}
-        {activeTab === 'ai' && (
-          <ChatInterface
-            chatMessages={chatMessages}
-            ingredients={ingredients}
-            equipment={equipment}
-            apiKey={settings.geminiApiKey}
-            model={settings.geminiModel}
-            savedRecipes={recipes}
-            onSendMessage={(msg) => updateChat([...chatMessages, msg])}
-            onSaveRecipe={(recipe) => {
-              if (!recipes.some((r) => r.id === recipe.id)) {
-                updateRecipes([recipe, ...recipes]);
-                setToastMessage(`Saved "${recipe.title}" to recipes! 🤌`);
-                setTimeout(() => setToastMessage(null), 3000);
-              }
-            }}
-            onCookRecipe={(recipe) => {
-              setRecipeDetailHideActions(true);
-              setSelectedRecipeDetail(recipe);
-            }}
-            onOpenSettings={() => setActiveTab('settings')}
-            onClearChat={() => {
-              updateChat([
-                {
-                  id: 'welcome-reset',
-                  sender: 'assistant',
-                  text: "Fresh chat started! What culinary idea shall we explore with your ingredients today? 🤌",
-                  timestamp: new Date().toISOString(),
-                },
-              ]);
-            }}
-          />
-        )}
-
-        {/* TAB 4: RECIPES */}
-        {activeTab === 'recipes' && (
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-bold text-white">Recipe Collection</h2>
-                <p className="text-[11px] text-slate-400">
-                  {recipes.length} recipes matched against your pantry
-                </p>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={handleOpenRecipeCreate}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 active:scale-95"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Create
-                </button>
-                <button
-                  onClick={() => setActiveTab('ai')}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-orange-600/20 active:scale-95"
-                >
-                  <Sparkles className="w-3.5 h-3.5" /> Ask AI Chef
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2.5">
-              {recipes.map((recipe, index) => (
-                <RecipeCard
-                  key={`${recipe.id}-${index}`}
-                  recipe={recipe}
-                  inventory={ingredients}
-                  onOpen={(rec) => { setRecipeDetailHideActions(false); setSelectedRecipeDetail(rec); }}
-                  onDelete={handleDeleteRecipe}
-                  onEdit={handleOpenRecipeEdit}
-                  onShare={handleShareRecipe}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 5: SETTINGS */}
-        {activeTab === 'settings' && (
-          <SettingsView
-            settings={settings}
-            exportCounts={{
-              ingredients: ingredients.length,
-              equipment: equipment.length,
-              recipes: recipes.length,
-              deductionHistory: storageService.getDeductionHistory().length,
-            }}
-            onSaveSettings={(newSettings) => {
-              setSettings(newSettings);
-              storageService.setSettings(newSettings);
-            }}
-            onRunOnboarding={() => setIsOnboardingOpen(true)}
-            onImportData={handleImportData}
-            onRecipeShareFile={handleRecipeShareFile}
-            onResetAllData={() => {
-              localStorage.clear();
-              setIngredients([]);
-              setEquipment([]);
-              setRecipes([]);
-              setChatMessages([]);
-              setSettings(storageService.getSettings());
-              setIsOnboardingOpen(true);
-            }}
-          />
-        )}
-      </main>
+      {/* Workspace Host */}
+      <Workspace
+        state={workspace.state}
+        isWide={isWide}
+        resolveRecipe={resolveRecipe}
+        onFocusPane={workspace.focusPane}
+        onTogglePin={workspace.togglePin}
+        onClosePane={workspace.closePane}
+        onFinishCookingGuidePane={workspace.finishCookingGuidePane}
+        onPopSurface={workspace.popSurface}
+        onResizeAdjacent={workspace.resizeAdjacent}
+        onReorderPanes={workspace.reorderPanes}
+        onMovePaneBy={workspace.movePaneBy}
+        pantry={{
+          ingredients,
+          selectedCategory,
+          searchQuery,
+          onSelectCategory: setSelectedCategory,
+          onSearchChange: setSearchQuery,
+          onAddIngredient: () => {
+            setEditingIngredient(null);
+            setIsIngredientModalOpen(true);
+          },
+          onUpdateQuantity: handleQuantityDelta,
+          onEditIngredient: (ing) => {
+            setEditingIngredient(ing);
+            setIsIngredientModalOpen(true);
+          },
+          onDeleteIngredient: handleDeleteIngredient,
+          onRunOnboarding: () => setIsOnboardingOpen(true),
+        }}
+        equipment={{
+          equipment,
+          onAddEquipment: () => setIsEquipmentModalOpen(true),
+          onToggleEquipment: handleToggleEquipment,
+          onDeleteEquipment: handleDeleteEquipment,
+        }}
+        ai={{
+          chatMessages,
+          ingredients,
+          equipment,
+          apiKey: settings.geminiApiKey,
+          model: settings.geminiModel,
+          savedRecipes: recipes,
+          onSendMessage: (msg) => updateChat([...chatMessages, msg]),
+          onSaveRecipe: (recipe) => {
+            if (!recipes.some((r) => r.id === recipe.id)) {
+              updateRecipes([recipe, ...recipes]);
+              setToastMessage(`Saved "${recipe.title}" to recipes! 🤌`);
+              setTimeout(() => setToastMessage(null), 3000);
+            }
+          },
+          onCookRecipe: (recipe) => handleOpenRecipeDetail(recipe, true),
+          onOpenSettings: () => workspace.navigateTab('settings'),
+          onClearChat: () => {
+            updateChat([
+              {
+                id: 'welcome-reset',
+                sender: 'assistant',
+                text: "Fresh chat started! What culinary idea shall we explore with your ingredients today? 🤌",
+                timestamp: new Date().toISOString(),
+              },
+            ]);
+          },
+        }}
+        recipes={{
+          recipes,
+          inventory: ingredients,
+          onCreateRecipe: handleOpenRecipeCreate,
+          onOpenRecipe: (rec) => handleOpenRecipeDetail(rec, false),
+          onDeleteRecipe: handleDeleteRecipe,
+          onEditRecipe: handleOpenRecipeEdit,
+          onShareRecipe: handleShareRecipe,
+        }}
+        settings={{
+          settings,
+          exportCounts: {
+            ingredients: ingredients.length,
+            equipment: equipment.length,
+            recipes: recipes.length,
+            deductionHistory: storageService.getDeductionHistory().length,
+          },
+          onSaveSettings: (newSettings) => {
+            setSettings(newSettings);
+            storageService.setSettings(newSettings);
+          },
+          onRunOnboarding: () => setIsOnboardingOpen(true),
+          onImportData: handleImportData,
+          onRecipeShareFile: handleRecipeShareFile,
+          onResetAllData: () => {
+            localStorage.clear();
+            setIngredients([]);
+            setEquipment([]);
+            setRecipes([]);
+            setChatMessages([]);
+            setSettings(storageService.getSettings());
+            workspace.resetWorkspace();
+            setIsOnboardingOpen(true);
+          },
+        }}
+        recipeSurfaces={{
+          recipes,
+          resolveRecipe,
+          inventory: ingredients,
+          equipmentList: equipment,
+          cookingGuideLayout: settings.cookingGuideLayout,
+          onChangeCookingGuideLayout: (layout) => {
+            setSettings({ ...settings, cookingGuideLayout: layout });
+            storageService.setSettings({ ...settings, cookingGuideLayout: layout });
+          },
+          onStartCooking: handleStartCooking,
+          onDirectCookDeduct: (rec) => {
+            setSelectedRecipeDetail(null);
+            setActiveDeductionRecipe(rec);
+          },
+          onDeleteRecipe: handleDeleteRecipe,
+          onEditRecipe: handleOpenRecipeEdit,
+          onShareRecipe: handleShareRecipe,
+          onSaveRecipe: handleSaveRecipe,
+          onUpdateRecipe: handleUpdateRecipe,
+          onFinishCooking: (rec) => {
+            setActiveCookingRecipe(null);
+            setActiveDeductionRecipe(rec);
+          },
+          onTimerComplete: handleTimerComplete,
+        }}
+      />
 
       {/* Bottom Nav Bar */}
       <BottomNav
-        activeTab={activeTab}
-        onChangeTab={setActiveTab}
+        activeTab={workspace.activeTab}
+        onChangeTab={workspace.navigateTab}
         recipeCount={recipes.length}
       />
 
@@ -590,35 +634,50 @@ export function App() {
       />
 
       <RecipeDetailModal
-        isOpen={!!selectedRecipeDetail}
-        recipe={selectedRecipeDetail}
+        isOpen={!!modalRecipeDetail}
+        recipe={modalRecipeDetail}
         inventory={ingredients}
         equipmentList={equipment}
-        onClose={() => setSelectedRecipeDetail(null)}
+        onClose={() => {
+          setSelectedRecipeDetail(null);
+          if (narrowDetailSurface) workspace.popSurface(workspace.activePane.id);
+        }}
         onStartCooking={(rec) => {
           setSelectedRecipeDetail(null);
+          if (narrowDetailSurface) workspace.popSurface(workspace.activePane.id);
           setActiveCookingRecipe(rec);
         }}
         onDirectCookDeduct={(rec) => {
           setSelectedRecipeDetail(null);
+          if (narrowDetailSurface) workspace.popSurface(workspace.activePane.id);
           setActiveDeductionRecipe(rec);
         }}
         onDelete={handleDeleteRecipe}
         onEdit={handleOpenRecipeEdit}
         onShare={handleShareRecipe}
-        hideActions={recipeDetailHideActions}
+        hideActions={modalRecipeDetailHideActions}
       />
 
-      {activeCookingRecipe && (
+      {modalCookingRecipe && (
         <CookingGuideModal
           isOpen={true}
-          recipe={activeCookingRecipe}
-          onClose={() => setActiveCookingRecipe(null)}
-          onFinishCooking={() => {
-            const recipeToDeduct = activeCookingRecipe;
+          recipe={modalCookingRecipe}
+          layout={settings.cookingGuideLayout}
+          onChangeLayout={(layout) => {
+            setSettings({ ...settings, cookingGuideLayout: layout });
+            storageService.setSettings({ ...settings, cookingGuideLayout: layout });
+          }}
+          onClose={() => {
             setActiveCookingRecipe(null);
+            if (narrowGuideSurface) workspace.closePane(workspace.activePane.id);
+          }}
+          onFinishCooking={() => {
+            const recipeToDeduct = modalCookingRecipe;
+            setActiveCookingRecipe(null);
+            if (narrowGuideSurface) workspace.finishCookingGuidePane(workspace.activePane.id);
             setActiveDeductionRecipe(recipeToDeduct);
           }}
+          onTimerComplete={handleTimerComplete}
         />
       )}
 
@@ -634,13 +693,14 @@ export function App() {
       )}
 
       <RecipeModal
-        isOpen={isRecipeModalOpen}
-        recipeToEdit={recipeToEdit}
+        isOpen={modalRecipeEditorOpen}
+        recipeToEdit={modalRecipeToEdit}
         inventory={ingredients}
         equipmentList={equipment}
         onClose={() => {
           setIsRecipeModalOpen(false);
           setRecipeToEdit(null);
+          if (narrowEditorSurface) workspace.popSurface(workspace.activePane.id);
         }}
         onSave={handleSaveRecipe}
         onUpdate={handleUpdateRecipe}

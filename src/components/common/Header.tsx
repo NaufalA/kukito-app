@@ -1,41 +1,80 @@
 import React from 'react';
-import { ChefHat, Sparkles, Settings as SettingsIcon } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import { ThemePreference } from '../../types';
 
 interface HeaderProps {
   ingredientCount: number;
   equipmentCount: number;
-  onOpenSettings: () => void;
+  theme: ThemePreference;
+  onCycleTheme: () => void;
+  paneCount?: number;
 }
 
-export const Header: React.FC<HeaderProps> = ({ ingredientCount, equipmentCount, onOpenSettings }) => {
+const THEME_META: Record<
+  ThemePreference,
+  {
+    label: string;
+    nextLabel: string;
+    icon: React.ComponentType<{ className?: string }>;
+    iconClass: string;
+  }
+> = {
+  system: {
+    label: 'System',
+    nextLabel: 'Light',
+    icon: Monitor,
+    iconClass: 'w-4 h-4 text-foreground',
+  },
+  light: {
+    label: 'Light',
+    nextLabel: 'Dark',
+    icon: Sun,
+    iconClass: 'w-4 h-4 text-primary-text',
+  },
+  dark: {
+    label: 'Dark',
+    nextLabel: 'System',
+    icon: Moon,
+    iconClass: 'w-4 h-4 text-primary-text',
+  },
+};
+
+export const Header: React.FC<HeaderProps> = ({
+  ingredientCount,
+  equipmentCount,
+  theme,
+  onCycleTheme,
+  paneCount = 1,
+}) => {
+  const { label, nextLabel, icon: ThemeIcon, iconClass } = THEME_META[theme];
+  const wideWidthClass =
+    paneCount <= 1 ? 'lg:w-[70%] lg:max-w-4xl' : 'lg:w-full lg:max-w-none';
+
   return (
-    <header className="sticky top-0 z-30 bg-slate-900/95 border-b border-slate-800/80 px-4 py-3 backdrop-blur-none">
-      <div className="max-w-md mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center text-white shadow-sm shadow-orange-500/20">
+    <header className="sticky top-0 z-30 bg-surface/95 border-b border-border/80 px-4 py-3 backdrop-blur-none">
+      <div className={`max-w-md ${wideWidthClass} mx-auto flex items-center justify-between gap-3`}>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-sm shadow-primary/20 shrink-0">
             <span className="text-xl select-none" role="img" aria-label="pinched fingers">🤌</span>
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-1">
-                Kukito!
-              </h1>
-              <span className="text-xs bg-orange-500/20 text-orange-400 font-semibold px-1.5 py-0.5 rounded-full border border-orange-500/30 flex items-center gap-0.5">
-                <Sparkles className="w-2.5 h-2.5" /> AI
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400 font-medium">
+          <div className="min-w-0">
+            <h1 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-1">
+              Kukito!
+            </h1>
+            <p className="text-[11px] text-muted-foreground font-medium truncate">
               {ingredientCount} ingredients · {equipmentCount} tools ready
             </p>
           </div>
         </div>
 
         <button
-          onClick={onOpenSettings}
-          className="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors border border-slate-700/60 active:scale-95"
-          title="Settings & Setup"
+          type="button"
+          onClick={onCycleTheme}
+          aria-label={`Theme: ${label}. Switch to ${nextLabel}`}
+          title={`Theme: ${label} (click for ${nextLabel})`}
+          className="p-2 rounded-xl bg-surface-sunken border border-border-strong text-foreground hover:bg-border transition-all active:scale-95 shrink-0"
         >
-          <SettingsIcon className="w-4 h-4" />
+          <ThemeIcon className={iconClass} />
         </button>
       </div>
     </header>

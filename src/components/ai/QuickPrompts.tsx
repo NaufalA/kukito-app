@@ -23,9 +23,9 @@ export const QuickPrompts: React.FC<QuickPromptsProps> = ({ onSelectPrompt, disa
             key={idx}
             disabled={disabled}
             onClick={() => onSelectPrompt(item.text)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-orange-500/50 whitespace-nowrap transition-all active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 whitespace-nowrap transition-all active:scale-95 disabled:opacity-50"
           >
-            <Icon className="w-3 h-3 text-orange-400" />
+            <Icon className="w-3 h-3 text-primary-text" />
             <span>{item.text}</span>
           </button>
         );
